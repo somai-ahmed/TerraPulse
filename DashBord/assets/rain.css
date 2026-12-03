@@ -1,0 +1,48 @@
+/* ===== Simulation de pluie + Code & exemples (ajout) ===== */
+.rain-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.rain-scene{position:relative;border-radius:14px;overflow:hidden;background:#0b2a2c;border:1px solid var(--line)}
+.rain-scene svg{display:block;width:100%;height:auto}
+.rain-scene .cloud{transition:opacity .5s,transform .5s;opacity:.55}
+.rain-scene.raining .cloud{opacity:1;fill:#5b7686}
+.rain-scene .drops{opacity:0}.rain-scene.raining .drops{opacity:1}
+.rain-scene .drops line{stroke:#9fe0ff;stroke-width:2.2;stroke-linecap:round;animation:rdrop .7s linear infinite}
+.rain-scene .drops line:nth-child(2n){animation-duration:.55s;animation-delay:-.2s}.rain-scene .drops line:nth-child(3n){animation-duration:.85s;animation-delay:-.4s}
+@keyframes rdrop{from{transform:translateY(-26px)}to{transform:translateY(120px)}}
+.rain-scene .spray{opacity:0;transition:opacity .3s}.rain-scene.pump .spray{opacity:1}
+.rain-scene .spray path{fill:none;stroke:#c9f0ff;stroke-width:3;stroke-linecap:round;stroke-dasharray:6 8;animation:rspray .8s linear infinite}
+@keyframes rspray{to{stroke-dashoffset:-28}}
+.rain-scene.lockon .lock{opacity:1}.rain-scene .lock{opacity:0;transition:opacity .3s}
+.rain-hud{position:absolute;left:12px;right:12px;top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.rain-chip{font:10px var(--mono);letter-spacing:.06em;padding:6px 9px;border-radius:7px;background:rgba(4,22,22,.72);border:1px solid var(--line);color:var(--text)}
+.rain-chip b{color:var(--lime)}.rain-chip.rainy b{color:var(--blue)}.rain-chip.off b{color:var(--amber)}
+.rain-player{display:flex;align-items:center;gap:10px;margin-top:10px}
+.rain-player input[type=range]{flex:1}
+.rain-ctrl{display:grid;gap:11px}
+.rain-ctrl label{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--muted);margin-bottom:4px}
+.rain-ctrl output{color:var(--text)}
+.rain-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.rain-days button{font:10px var(--mono);padding:7px 0;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.rain-days button.on{background:rgba(123,201,237,.18);border-color:var(--blue);color:var(--blue)}
+.rain-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}
+.rain-kpi{padding:12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.rain-kpi small{display:block;font:9px var(--mono);letter-spacing:.07em;color:var(--muted);text-transform:uppercase}
+.rain-kpi strong{display:block;font:700 20px var(--display);margin:4px 0 2px}.rain-kpi span{font-size:10px;color:var(--muted)}
+.rain-chart{width:100%;height:300px;display:block;cursor:crosshair}
+.rain-note{margin-top:12px;padding:11px 13px;border-radius:10px;background:rgba(123,201,237,.08);border:1px solid rgba(123,201,237,.25);font-size:12px;line-height:1.55;color:#cfe9f3}
+.code-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.code-tabs button{font:11px var(--mono);padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.code-tabs button.on{background:var(--panel2);color:var(--mint);border-color:var(--green)}
+.code-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+.code-pre{margin:0;max-height:520px;overflow:auto;padding:14px;border-radius:12px;background:#041514;border:1px solid var(--line);font:11.5px/1.6 var(--mono);color:#cfe6d9;white-space:pre}
+.code-pre .cm{color:#6f9a86}.code-pre .kw{color:#f4c56a}.code-pre .fn{color:#7bc9ed}
+.code-side{display:grid;gap:12px;align-content:start}
+.code-why{font-size:13px;line-height:1.6;color:var(--muted)}.code-why b{color:var(--text)}
+.ex-box{padding:12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.ex-box h5{margin:0 0 8px;font:10px var(--mono);letter-spacing:.08em;color:var(--mint)}
+.ex-row{display:flex;justify-content:space-between;gap:8px;font:11px var(--mono);padding:5px 0;border-bottom:1px dashed var(--line)}
+.ex-row:last-child{border:0}.ex-row b.t{color:var(--green)}.ex-row b.f{color:var(--amber)}
+.ex-bars{display:grid;gap:7px}.ex-bar{display:grid;grid-template-columns:110px 1fr 56px;gap:8px;align-items:center;font:10px var(--mono);color:var(--muted)}
+.ex-bar i{display:block;height:10px;border-radius:5px}
+.ex-canvas{width:100%;height:150px;display:block}
+@media(max-width:1100px){.rain-grid,.code-grid{grid-template-columns:1fr}.rain-kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.rain-kpis{grid-template-columns:repeat(2,1fr)}}
