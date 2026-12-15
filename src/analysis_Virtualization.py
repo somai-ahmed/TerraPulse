@@ -333,3 +333,97 @@ def eau(nom, strategie):
         (tableau["scenario"] == nom)
         & (tableau["strategie"] == strategie)
     ]["eau_L"].iloc[0]
+
+# ============================================================
+# 7. GRAPHIQUE 1 : HUMIDITÉ ET PLUIE
+# ============================================================
+
+fig, axes = plt.subplots(
+    len(SCENARIOS_ANALYSE),
+    1,
+    figsize=(14, 14),
+    sharex=True
+)
+
+for ax, nom in zip(axes, SCENARIOS_ANALYSE):
+
+    reg = resultats[(nom, "reguliere")]
+    intel = resultats[(nom, "intelligente")]
+
+    temps = reg["horodatage"]
+
+    # Humidité du sol
+    ax.plot(
+        temps,
+        reg["humidite_apres_pct"],
+        color=C_REG,
+        linewidth=1.8,
+        label="Irrigation régulière"
+    )
+
+    ax.plot(
+        temps,
+        intel["humidite_apres_pct"],
+        color=C_INT,
+        linewidth=2,
+        label="Irrigation intelligente"
+    )
+
+    # Seuil de sécheresse
+    ax.axhline(
+        SEUIL_HUMIDITE,
+        color=C_ROUGE,
+        linestyle="--",
+        label="Seuil de sécheresse"
+    )
+
+    # Pluie sur un deuxième axe
+    ax_pluie = ax.twinx()
+
+    ax_pluie.bar(
+        temps,
+        reg["pluie_mm"],
+        width=0.035,
+        color=C_PLUIE,
+        alpha=0.4,
+        label="Pluie (mm/h)"
+    )
+
+    ax_pluie.set_ylabel("Pluie (mm/h)")
+
+    # Légendes combinées
+    l1, lab1 = ax.get_legend_handles_labels()
+    l2, lab2 = ax_pluie.get_legend_handles_labels()
+
+    ax.legend(
+        l1 + l2,
+        lab1 + lab2,
+        loc="upper right",
+        fontsize=8
+    )
+
+    ax.set_title(
+        f"Scénario : {nom.capitalize()}",
+        loc="left"
+    )
+
+    ax.set_ylabel("Humidité (%)")
+    ax.set_ylim(0, 105)
+
+axes[-1].set_xlabel("Date")
+
+fig.suptitle(
+    "Évolution de l'humidité et influence de la pluie",
+    fontsize=15,
+    fontweight="bold"
+)
+
+plt.tight_layout()
+
+plt.savefig(
+    "fig3_comparaison_pluie.png",
+    dpi=150,
+    bbox_inches="tight"
+)
+
+plt.show()
