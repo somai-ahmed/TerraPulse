@@ -238,3 +238,87 @@ def indicateurs(sim):
 
     }
 
+# ============================================================
+# 5. SIMULATIONS ET TABLEAU COMPARATIF
+# ============================================================
+
+resultats = {}
+lignes = []
+
+for nom in SCENARIOS_ANALYSE:
+
+    df_scen = (
+        df_all[df_all["scenario"] == nom]
+        .sort_values("horodatage")
+        .reset_index(drop=True)
+    )
+
+    # Simulation régulière
+    sim_reg = simuler_reguliere(df_scen)
+
+    # Simulation intelligente avec pluie
+    sim_int = simuler_intelligente_avec_pluie(df_scen)
+
+    for strategie, sim in [
+        ("reguliere", sim_reg),
+        ("intelligente", sim_int)
+    ]:
+
+        resultats[(nom, strategie)] = sim
+
+        lignes.append({
+
+            "scenario": nom,
+            "strategie": strategie,
+
+            **indicateurs(sim)
+
+        })
+
+
+# Tableau des résultats
+tableau = pd.DataFrame(lignes)
+
+# Export CSV
+tableau.to_csv(
+    "resultats_comparaison.csv",
+    index=False
+)
+
+# Présentation
+tableau_beau = tableau.rename(columns={
+
+    "scenario": "Scénario",
+    "strategie": "Stratégie",
+    "arrosages": "Nombre d'arrosages",
+    "pompe_h": "Pompe (heures)",
+    "eau_L": "Eau consommée (L)",
+    "pluie_mm": "Pluie totale (mm)",
+    "pct_temps_sous_seuil": "Temps sous seuil (%)"
+
+})
+
+tableau_beau["Scénario"] = (
+    tableau_beau["Scénario"].str.capitalize()
+)
+
+tableau_beau["Stratégie"] = (
+    tableau_beau["Stratégie"].str.capitalize()
+)
+
+print("\n===== TABLEAU COMPARATIF DES STRATÉGIES =====")
+
+display(
+    tableau_beau.style
+    .hide(axis="index")
+    .format({
+        "Eau consommée (L)": "{:.0f}",
+        "Pluie totale (mm)": "{:.1f}",
+        "Temps sous seuil (%)": "{:.1f}"
+    })
+    .bar(
+        subset=["Eau consommée (L)"],
+        color="#14A98C",
+        vmin=0
+    )
+)
