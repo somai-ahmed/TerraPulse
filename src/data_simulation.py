@@ -1,51 +1,136 @@
-# ============================================================
-# PARTIE 4 : ANALYSE ET VISUALISATION
-# Irrigation régulière vs intelligente avec intégration de la pluie
-# ============================================================
-
+# ===== PARTIE 1 : SIMULATION DES DONNÉES =====
+# Capteurs virtuels + "jumeau numérique" du sol
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-import matplotlib.dates as mdates
 
-from IPython.display import display
+# ---------- HYPOTHÈSES DE SIMULATION ----------
+JOURS = 14                 # durée de la simulation
+H_INIT = 70.0              # humidité initiale du sol (%)
+H_MIN, H_MAX = 5.0, 100.0  # bornes physiques (%)
+SEUIL_PROVISOIRE = 35.0    # seuil d'arrosage (sera fixé par la partie 2)
+K_EVAP = 0.35              # vitesse d'évaporation de base (% par heure à 25 °C)
+BRUIT_CAPTEUR = 0.8        # imprécision du capteur (écart-type, en %)
+DEBUT = "2026-06-01 00:00"
 
-# ============================================================
-# 1. PARAMÈTRES
-# ============================================================
+SCENARIOS = {
+    "normal":             {"t_moy": 24, "amp": 6, "pannes": False},
+    "limite":             {"t_moy": 30, "amp": 7, "pannes": False},
+    "canicule":           {"t_moy": 38, "amp": 8, "pannes": False},
+    "capteur_defaillant": {"t_moy": 24, "amp": 6, "pannes": True},
+    "pluvieux":           {"t_moy": 24, "amp": 6, "pannes": False, "pluie": True},
+}
 
-HEURE_REG = 6
-DUREE_REG = 1
+# ---------- CAPTEUR VIRTUEL DE TEMPÉRATURE ----------
+def generer_temperature(jours, t_moy, amp, rng):
+    """Cycle jour/nuit (maximum vers 15h) + variation d'un jour à l'autre + bruit."""
+    n = jours * 24
+    heure = np.arange(n) % 24
+    cycle = t_moy + amp * np.sin(2 * np.pi * (heure - 9) / 24)
+    variation_jour = np.repeat(rng.normal(0, 1.5, jours), 24)
+    bruit = rng.normal(0, 0.5, n)
+    return cycle + variation_jour + bruit
+# ---------- CAPTEUR VIRTUEL DE PLUIE ----------
+JOURS_PLUIE = [4, 8, 11]
+INTENSITE_PLUIE = 2.5  # mm par heure
 
-C_REG = "#F28E2B"
-C_INT = "#14A98C"
-C_PLUIE = "#3498DB"
-C_ROUGE = "#E15759"
-C_TEXTE = "#2B2D42"
+def generer_pluie(jours, actif):
+    pluie = np.zeros(jours * 24)
 
-# Tous les scénarios météorologiques, y compris le scénario pluvieux
-SCENARIOS_ANALYSE = [
-    "normal",
-    "limite",
-    "canicule",
-    "pluvieux"
-]
+    if actif:
+        for j in JOURS_PLUIE:
+            if j <= jours:
+                debut = (j - 1) * 24 + 14
+                fin = debut + 4
+                pluie[debut:fin] = INTENSITE_PLUIE
 
-# Scénario utilisé pour la carte de chaleur
-SCENARIO_CARTE = "pluvieux"
+    return pluie
+# ---------- JUMEAU NUMÉRIQUE DU SOL ----------
+def perte_humidite(h, T):
+    """Évaporation (% par heure) : plus il fait chaud, plus le sol sèche vite.
+    Un sol déjà sec perd moins d'eau qu'un sol humide."""
+    return K_EVAP * (max(T, 0) / 25) * (0.3 + 0.7 * h / 100)
 
-plt.rcParams.update({
-    "figure.facecolor": "white",
-    "axes.facecolor": "#FAFBFC",
-    "axes.edgecolor": "#CBD0D8",
-    "axes.labelcolor": C_TEXTE,
-    "xtick.color": C_TEXTE,
-    "ytick.color": C_TEXTE,
-    "font.size": 10,
-    "axes.titleweight": "bold",
-    "axes.grid": True,
-    "grid.alpha": 0.25
-})
+def pas_sol(h, T, apport=0.0):
+    """Evolution du sol sur 1 heure.
+    apport = eau ajoutée par la pluie ou l'arrosage (%).
+    """
+    h_new = h - perte_humidite(h, T) + apport
+    return float(np.clip(h_new, H_MIN, H_MAX))
 
-print("PARTIE 4 : Paramètres chargés")
-print("Scénarios :", SCENARIOS_ANALYSE)
+
+def simuler_scenario(nom, jours=JOURS, graine=42):
+    p = SCENARIOS[nom]
+    rng = np.random.default_rng(graine)
+    n = jours * 24
+
+    # Température
+    T = generer_temperature(jours, p["t_moy"], p["amp"], rng)
+
+    # Pluie
+    pluie = generer_pluie(jours, p.get("pluie", False))
+
+    # Humidité réelle du sol avec évaporation et pluie
+    h = np.empty(n)
+    h[0] = H_INIT
+
+    for i in range(1, n):
+        h[i] = pas_sol(
+            h[i - 1],
+            T[i - 1],
+            pluie[i - 1]
+        )
+
+    # Humidité mesurée par le capteur
+    mesure = np.clip(
+        h + rng.normal(0, BRUIT_CAPTEUR, n), 0, 100
+    )
+
+    anomalie = np.zeros(n, dtype=int)
+
+    if p["pannes"]:
+        idx = rng.choice(n, size=int(0.03 * n), replace=False)
+        moitie = len(idx) // 2
+
+        mesure[idx[:moitie]] = np.nan
+        mesure[idx[moitie:]] = rng.choice(
+            [0.0, 100.0], size=len(idx) - moitie
+        )
+
+        anomalie[idx] = 1
+
+    temps = pd.date_range(DEBUT, periods=n, freq="h")
+
+    return pd.DataFrame({
+        "horodatage": temps,
+        "jour": np.arange(n) // 24 + 1,
+        "heure": temps.hour,
+        "temperature_C": np.round(T, 2),
+        "pluie_mm": pluie,
+        "humidite_vraie_pct": np.round(h, 2),
+        "humidite_sol_pct": np.round(mesure, 2),
+        "anomalie": anomalie,
+        "scenario": nom,
+    })
+
+
+# ---------- NETTOYAGE DES DONNÉES ----------
+def nettoyer(df):
+    """Supprime les valeurs aberrantes (écart > 15 points avec la médiane locale)
+    puis comble les trous par interpolation."""
+    df = df.copy()
+    s = df["humidite_sol_pct"].copy()
+    med = s.rolling(5, center=True, min_periods=1).median()
+    s[(s - med).abs() > 15] = np.nan
+    df["humidite_propre_pct"] = s.interpolate(limit_direction="both").round(2)
+    return df
+
+# ---------- INDICATEUR ORIGINAL : AUTONOMIE HYDRIQUE ----------
+def autonomie_heures(df, seuil=SEUIL_PROVISOIRE):
+    """Nombre d'heures avant que le sol passe sous le seuil (sans arrosage)."""
+    sous = df.loc[df["humidite_vraie_pct"] < seuil, "horodatage"]
+    if sous.empty:
+        return None
+    return int((sous.iloc[0] - df["horodatage"].iloc[0]).total_seconds() // 3600)
+
+print("✅ Fonctions chargées")
