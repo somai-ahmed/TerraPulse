@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta property="og:image" content="assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#071b1b" />
+<meta name="description" content="TerraPulse — tableau de bord IoT d'irrigation intelligente : simulation des capteurs, algorithme de décision, pompe virtuelle et analyse régulière vs intelligente." />
+<title>TerraPulse — Smart Irrigation & Hose-Reel Digital Twin</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2355d998'/%3E%3Cpath d='M12 20c4.5-2 6-5.8 6-10.3C13.5 9.5 9.5 11 8 14.3c-1 2 .1 4.2 2 5.3' fill='none' stroke='%230b3426' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="assets/styles.css" />
+<link rel="stylesheet" href="assets/reel.css" />
+<link rel="stylesheet" href="assets/rain.css" />
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#0b3426" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c5.5-2.5 7.5-7 7.5-12.5C14 8 9 10 7 14c-1.2 2.5.1 5.2 2.5 6.5"/><path d="M4 20c2.5-4 5.2-6.5 9-9"/><path d="M12 21v-7"/></svg></div>
+      <div><div class="brand-name">terra<span>pulse</span></div><span class="brand-sub">SMART AGRICULTURE</span></div>
+    </div>
+    <div class="nav-label">Espace de travail</div>
+    <nav class="nav" id="nav">
+      <a class="active" href="#overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/></svg>Vue d'ensemble</a>
+      <a href="#pluie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 15a4 4 0 1 1 1-7.9A5 5 0 0 1 18 9a3.5 3.5 0 0 1-.5 7H7Z"/><path d="M9 19l-1 2m5-2-1 2m5-2-1 2"/></svg>Simulation pluie</a>
+      <a href="#machine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5V9m8.5 3H15M12 20.5V15M3.5 12H9"/></svg>Machine réelle</a>
+      <a href="#reelSimulation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V5m0 14h16"/><path d="m7 15 3-4 3 2 5-7"/><circle cx="18" cy="6" r="1.5"/></svg>Simulation enrouleur</a>
+      <a href="#pompe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 9h11a3 3 0 0 1 3 3v5H7a3 3 0 0 1-3-3V9Z"/><path d="M18 12h2a2 2 0 0 1 0 4h-2M8 9V6h5v3"/></svg>Pompe virtuelle</a>
+      <a href="#donnees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v5m0 8v5M4.9 4.9l3.5 3.5m7.2 7.2 3.5 3.5M3 12h5m8 0h5M4.9 19.1l3.5-3.5m7.2-7.2 3.5-3.5"/><circle cx="12" cy="12" r="4"/></svg>1 · Données simulées</a>
+      <a href="#algorithme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/><circle cx="12" cy="12" r="3.5"/></svg>2 · Algorithme</a>
+      <a href="#analyse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 5-6"/><path d="M16 7h3v3"/></svg>4 · Analyse</a>
+      <a href="#circuit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="7" y="5" width="10" height="14" rx="2"/><path d="M10 2v3m4-3v3M10 19v3m4-3v3M4 9h3m10 0h3M4 15h3m10 0h3"/><path d="M10 10h4v4h-4z"/></svg>Circuit électronique</a>
+      <a href="#code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m8 8-4 4 4 4m8-8 4 4-4 4M14 5l-4 14"/></svg>Code &amp; exemples</a>
+      <a href="#parametres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Paramètres</a>
+    </nav>
+    <div class="side-spacer"></div>
+    <div class="side-card"><div class="tiny">Projet universitaire · IoT</div><strong>Sol + machine réelle</strong><p>4 scénarios capteurs, nettoyage des mesures défaillantes, décision automatique et analyse comparative, reliés à un enrouleur agricole avec tuyau PE, tambour et canon mobile.</p><a class="side-reference" href="reference/irrigation-iot-dashboard-source.html" target="_blank" rel="noopener">Ouvrir la visualisation source complète ↗</a></div>
+    <div class="profile"><div class="avatar">TP</div><div><strong>TerraPulse Lab</strong><small>Graine 42 · 14 jours · 336 h</small></div></div>
+  </aside>
+
+  <main id="overview">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:11px"><button class="icon-btn mobile-menu" id="menuBtn" aria-label="Ouvrir le menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="breadcrumb">TERRAPULSE <span style="color:#496d60">/</span> <b>TABLEAU DE BORD</b></div></div>
+      <div class="top-actions" style="position:relative">
+        <div class="live-pill"><span class="pulse"></span><span id="connectionText">SYSTÈME PRÊT</span></div>
+        <button class="icon-btn" id="exportBtn" title="Exporter les données (CSV)" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg></button>
+        <div class="menu-pop" id="exportMenu" role="menu">
+          <button data-export="donnees" role="menuitem">donnees_irrigation.csv<small>Partie 1 · 1 344 lignes · 4 scénarios</small></button>
+          <button data-export="pompe" role="menuitem">pompe_virtuelle.csv<small>Partie 3 · scénario sélectionné</small></button>
+          <button data-export="resultats" role="menuitem">resultats_comparaison.csv<small>Partie 4 · régulière vs intelligente</small></button>
+        </div>
+      </div>
+    </div>
+
+    <section class="page-heading">
+      <div><div class="eyebrow">MONITORING AGRICOLE · PARCELLE A-01 · SIMULATION DU 01 AU 14 JUIN 2026</div><h1>Votre parcelle,<br><em>sous contrôle.</em></h1><p class="subtitle">Capteurs virtuels, jumeau numérique du sol, décision d’arrosage automatique et pilotage d’un enrouleur agricole modélisé — les données et les règles du notebook sont conservées.</p></div>
+      <div class="date-chip" id="dateChip">—</div>
+    </section>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="hero-kicker">SMART IRRIGATION SYSTEM</div>
+        <h2>Chaque goutte compte.<br><span>Chaque décision aussi.</span></h2>
+        <p>Le système observe l'humidité du sol, adapte son seuil à la température et ne déclenche la pompe que lorsque la culture en a besoin. Résultat sur 14 jours : <b id="heroSaving" style="color:#d5ef88">jusqu'à −71 % d'eau</b> par rapport à un arrosage à heure fixe.</p>
+        <div class="hero-buttons"><button class="btn btn-primary" id="heroRun"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m8 5 12 7-12 7z"/></svg>Lancer la simulation</button><a class="btn btn-secondary" href="#analyse" style="text-decoration:none">Voir l'analyse <span>↗</span></a><a class="btn btn-secondary" href="#pluie" style="text-decoration:none">☔ Simulation de pluie</a></div>
+      </div>
+      <div class="hero-art">
+        <div class="hero-stat"><small>Humidité du sol</small><strong id="heroMoisture">—<span>%</span></strong></div>
+        <svg viewBox="0 0 500 270" preserveAspectRatio="xMidYMid meet" aria-label="Illustration vectorielle d'une parcelle agricole connectée">
+          <defs>
+            <linearGradient id="soil" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#755b3b"/><stop offset="1" stop-color="#332c25"/></linearGradient>
+            <linearGradient id="grass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9ef9e"/><stop offset="1" stop-color="#52b87b"/></linearGradient>
+            <linearGradient id="pipe" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#b7f6c5"/><stop offset="1" stop-color="#54c88c"/></linearGradient>
+            <filter id="soft"><feGaussianBlur stdDeviation="9"/></filter>
+          </defs>
+          <ellipse cx="280" cy="226" rx="205" ry="24" fill="#041d19" opacity=".28"/>
+          <path d="M52 174Q155 133 258 164T478 159V235H52Z" fill="url(#soil)" opacity=".92"/>
+          <path d="M52 174Q155 133 258 164T478 159" fill="none" stroke="#c5a36b" stroke-opacity=".55" stroke-width="2"/>
+          <path d="M70 193q55-20 105-3t102-1q60-18 116-1t78-3M72 216q53-15 104-2t103-1q60-13 112 0" fill="none" stroke="#a47d50" stroke-opacity=".28" stroke-width="2"/>
+          <g opacity=".42" fill="#d8b57a"><circle cx="115" cy="199" r="2"/><circle cx="151" cy="215" r="2"/><circle cx="220" cy="189" r="1.5"/><circle cx="312" cy="207" r="2"/><circle cx="398" cy="187" r="1.7"/><circle cx="430" cy="214" r="1.5"/></g>
+          <!-- irrigation pipe -->
+          <path d="M112 145V125Q112 116 123 116H410Q421 116 421 127V159" fill="none" stroke="#0c2b25" stroke-width="12" stroke-linecap="round"/>
+          <path d="M112 145V125Q112 116 123 116H410Q421 116 421 127V159" fill="none" stroke="url(#pipe)" stroke-width="5" stroke-linecap="round"/>
+          <g fill="#8de7a9"><path d="M171 119v9" stroke="#8de7a9" stroke-width="3"/><path d="M260 119v9" stroke="#8de7a9" stroke-width="3"/><path d="M351 119v9" stroke="#8de7a9" stroke-width="3"/></g>
+          <g fill="#8de7a9" opacity=".75"><path d="M165 135q-7 10 0 17 7-7 0-17Z"/><path d="M254 135q-7 10 0 17 7-7 0-17Z"/><path d="M345 135q-7 10 0 17 7-7 0-17Z"/></g>
+          <!-- plants -->
+          <g stroke="#367e55" stroke-width="4" stroke-linecap="round" fill="none"><path d="M135 171v-44m0 28q-21-22-28-8m28-4q18-21 26-11"/><path d="M226 164v-55m0 34q-22-23-31-8m31-10q20-24 31-12"/><path d="M382 161v-46m0 29q-20-20-29-6m29-10q18-22 26-10"/></g>
+          <g fill="url(#grass)"><ellipse cx="112" cy="145" rx="13" ry="6" transform="rotate(28 112 145)"/><ellipse cx="159" cy="136" rx="14" ry="6" transform="rotate(-33 159 136)"/><ellipse cx="194" cy="133" rx="14" ry="6" transform="rotate(30 194 133)"/><ellipse cx="253" cy="122" rx="15" ry="6" transform="rotate(-34 253 122)"/><ellipse cx="352" cy="134" rx="14" ry="6" transform="rotate(26 352 134)"/><ellipse cx="408" cy="135" rx="14" ry="6" transform="rotate(-30 408 135)"/></g>
+          <!-- sensor -->
+          <path d="M288 163V74" stroke="#d9e9dd" stroke-width="4" stroke-linecap="round"/><rect x="277" y="58" width="22" height="23" rx="6" fill="#b9e9c7" stroke="#e4fae9" stroke-width="1.5"/><circle cx="288" cy="69" r="4" fill="#2d6d50"/><path d="M288 163v9" stroke="#d9e9dd" stroke-width="3"/><path d="M281 171h14" stroke="#d9e9dd" stroke-width="2" stroke-linecap="round"/>
+          <!-- signal -->
+          <path d="M274 51q14-14 28 0M269 43q19-20 38 0" fill="none" stroke="#b6f2c5" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+          <!-- pump box -->
+          <g transform="translate(420 72)"><rect x="0" y="0" width="48" height="52" rx="9" fill="#0b2d29" stroke="#83dba0" stroke-opacity=".7"/><circle cx="24" cy="23" r="12" fill="#174e3c" stroke="#9debb2" stroke-width="1.5"/><path d="M24 14v18m-9-9h18" stroke="#baf3c8" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="43" r="2.4" fill="#62dc91"/></g>
+          <path d="M420 105h-12v11" stroke="#89e3a4" stroke-width="2" fill="none" stroke-dasharray="3 4"/>
+          <g fill="#c4f4cb" opacity=".8"><circle cx="88" cy="103" r="2"/><circle cx="99" cy="92" r="1.5"/><circle cx="390" cy="50" r="2"/></g>
+        </svg>
+      </div>
+    </section>
+
+    <div class="scenario-bar" role="group" aria-label="Choix du scénario">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span class="lbl">Scénario</span>
+        <div class="seg" id="scenarioSeg">
+          <button data-sc="normal" class="on"><i style="background:var(--c-normal)"></i>Normal</button>
+          <button data-sc="limite"><i style="background:var(--c-limite)"></i>Limite</button>
+          <button data-sc="canicule"><i style="background:var(--c-canicule)"></i>Canicule</button>
+          <button data-sc="capteur_defaillant"><i style="background:#9aa9a4"></i>Capteur défaillant</button>
+        </div>
+      </div>
+      <div class="scenario-desc" id="scenarioDesc"></div>
+    </div>
+
+    <section class="kpis five" id="sensors">
+      <article class="kpi"><div class="kpi-head"><span>Humidité du sol</span><span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3s7 7.1 7 12a7 7 0 1 1-14 0c0-4.9 7-12 7-12Z"/><path d="M9 16a3 3 0 0 0 3 2"/></svg></span></div><div class="kpi-value" id="moistureValue">—</div><div class="kpi-foot"><span id="moistureDot" class="up">●</span><span id="moistureStatus">—</span></div></article>
+      <article class="kpi"><div class="kpi-head"><span>Température ambiante</span><span class="kpi-icon" style="color:var(--amber);background:rgba(244,197,106,.09)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 14.8V5a3 3 0 0 0-6 0v9.8a5 5 0 1 0 6 0Z"/><path d="M11 11v7"/></svg></span></div><div class="kpi-value" id="temperatureValue">—</div><div class="kpi-foot"><span style="color:var(--amber)">●</span><span id="temperatureStatus">—</span></div></article>
+      <article class="kpi"><div class="kpi-head"><span>État de la pompe</span><span class="kpi-icon" style="color:var(--blue);background:rgba(123,201,237,.09)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h11a3 3 0 0 1 3 3v5H7a3 3 0 0 1-3-3V9Z"/><path d="M18 12h2a2 2 0 0 1 0 4h-2M8 9V6h5v3M9 13h5"/></svg></span></div><div class="kpi-value" id="pumpValue">OFF</div><div class="kpi-foot"><span id="pumpStatusDot" style="color:#6b9480">●</span><span id="pumpStatusText">En attente</span></div></article>
+      <article class="kpi"><div class="kpi-head"><span>Eau consommée</span><span class="kpi-icon" style="color:var(--blue);background:rgba(123,201,237,.09)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3s7 7.1 7 12a7 7 0 1 1-14 0c0-4.9 7-12 7-12Z"/></svg></span></div><div class="kpi-value" id="waterValue">—</div><div class="kpi-foot"><span style="color:var(--blue)">●</span><span id="waterFoot">100 L par heure de pompe</span></div></article>
+      <article class="kpi"><div class="kpi-head"><span>Autonomie hydrique</span><span class="kpi-icon" style="color:var(--lime);background:rgba(213,239,136,.09)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></span></div><div class="kpi-value" id="autonomyValue">—</div><div class="kpi-foot"><span style="color:var(--lime)">●</span><span id="autonomyFoot">Sans arrosage, avant 35 %</span></div></article>
+    </section>
+
+    <!-- ===================== PARTIE 3 — POMPE VIRTUELLE (live) ===================== -->
+
+
+    <!-- ===================== SIMULATION DE PLUIE (ajout) ===================== -->
+    <section class="part" id="pluie">
+      <div class="part-head">
+        <div><h2 class="part-title"><span class="part-num">☔</span>Simulation de l'irrigation en cas de pluie</h2><p class="part-sub">Un capteur de pluie virtuel alimente le sol et verrouille la pompe. Réglez l'averse (jours, heure, durée, intensité), rejouez les 336 heures et comparez trois stratégies : <b>régulière</b>, <b>intelligente</b> et <b>intelligente + capteur de pluie</b>.</p></div>
+        <span class="src-chip">NOTEBOOK · SCÉNARIO PLUVIEUX</span>
+      </div>
+      <div class="rain-grid">
+        <article class="panel">
+          <div class="rain-scene" id="rainScene">
+            <div class="rain-hud"><span class="rain-chip"><b id="rsHeure">J1 · 00h</b></span><span class="rain-chip" id="rsPluieChip">PLUIE <b id="rsPluie">0 mm/h</b></span><span class="rain-chip">SOL <b id="rsHum">—</b></span><span class="rain-chip">AIR <b id="rsTemp">—</b></span><span class="rain-chip" id="rsPompeChip">POMPE <b id="rsPompe">OFF</b></span><span class="rain-chip">RÉGULIÈRE <b id="rsReg">OFF</b></span></div>
+            <svg viewBox="0 0 640 300" role="img" aria-label="Illustration : parcelle sous la pluie, nuage, gouttes, canon d'arrosage et jauge d'humidité du sol">
+              <defs><linearGradient id="rsSky" x2="0" y2="1"><stop stop-color="#16394a"/><stop offset="1" stop-color="#2d6a63"/></linearGradient><linearGradient id="rsSoil" x2="0" y2="1"><stop stop-color="#6e5535"/><stop offset="1" stop-color="#2f2820"/></linearGradient></defs>
+              <rect width="640" height="300" fill="url(#rsSky)"/>
+              <g class="cloud" fill="#8aa3ad"><ellipse cx="260" cy="58" rx="70" ry="26"/><ellipse cx="320" cy="44" rx="60" ry="30"/><ellipse cx="380" cy="60" rx="66" ry="25"/><ellipse cx="320" cy="68" rx="100" ry="20"/></g>
+              <g class="drops"><line x1="150" y1="92" x2="145" y2="108"/><line x1="172" y1="92" x2="167" y2="108"/><line x1="194" y1="92" x2="189" y2="108"/><line x1="216" y1="92" x2="211" y2="108"/><line x1="238" y1="92" x2="233" y2="108"/><line x1="260" y1="92" x2="255" y2="108"/><line x1="282" y1="92" x2="277" y2="108"/><line x1="304" y1="92" x2="299" y2="108"/><line x1="326" y1="92" x2="321" y2="108"/><line x1="348" y1="92" x2="343" y2="108"/><line x1="370" y1="92" x2="365" y2="108"/><line x1="392" y1="92" x2="387" y2="108"/><line x1="414" y1="92" x2="409" y2="108"/><line x1="436" y1="92" x2="431" y2="108"/><line x1="458" y1="92" x2="453" y2="108"/><line x1="480" y1="92" x2="475" y2="108"/></g>
+              <path d="M0 200Q160 176 320 196T640 190V300H0Z" fill="url(#rsSoil)"/>
+              <path d="M0 200Q160 176 320 196T640 190" fill="none" stroke="#c5a36b" stroke-opacity=".5" stroke-width="2"/>
+              <g stroke="#3f9a62" stroke-width="4" stroke-linecap="round" fill="none"><path d="M70 196v-34m0 20q-14-14-20-6m20-2q12-14 18-8"/><path d="M180 192v-40m0 24q-15-16-22-6m22-8q14-16 22-8"/><path d="M470 192v-36m0 22q-14-14-21-5m21-9q13-15 19-8"/></g>
+              <rect x="318" y="150" width="20" height="46" rx="5" fill="#b9e9c7"/><rect x="310" y="196" width="36" height="8" rx="3" fill="#7d8f86"/>
+              <path d="M338 156q24-6 40-26" stroke="#d9e9dd" stroke-width="6" stroke-linecap="round" fill="none"/>
+              <g class="spray"><path d="M382 128q46-34 94-24"/><path d="M382 128q56-14 108 14"/><path d="M382 128q30-46 56-62"/></g>
+              <g class="lock"><rect x="226" y="124" width="188" height="26" rx="8" fill="#0d3a3a" stroke="#7bc9ed"/><text x="320" y="141" text-anchor="middle" fill="#bfe9fa" font-size="11" font-weight="700" font-family="DM Mono,monospace">☔ POMPE VERROUILLÉE</text></g>
+              <rect x="568" y="123" width="26" height="94" rx="6" fill="#06201f" stroke="#a4f2bc" stroke-opacity=".6"/><rect id="rsGauge" x="570" y="146" width="22" height="70" rx="4" fill="#53d98c"/>
+              <text x="581" y="240" text-anchor="middle" fill="#cfe6d9" font-size="10" font-family="DM Mono,monospace">HUMIDITÉ</text><text x="581" y="118" text-anchor="middle" fill="#7bc9ed" font-size="9" font-family="DM Mono,monospace">100 %</text>
+            </svg>
+          </div>
+          <div class="rain-note" id="rsVerdict" style="margin-top:10px"></div>
+          <div class="rain-player"><button class="btn btn-primary" id="rainPlay" type="button">▶ Rejouer</button><button class="btn btn-quiet" id="rainJump" type="button">Aller à la 1ʳᵉ averse</button><input type="range" id="rainScrub" min="0" max="335" value="0" aria-label="Heure de la simulation"><span class="rain-chip" id="rainTime">1/336 h</span></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><div><h3 class="panel-title">Réglages de l'averse</h3><div class="panel-sub">Scénarios types ou réglage libre</div></div></div>
+          <div class="seg sm" id="rainPresets" style="margin-bottom:12px"><button data-p="notebook">Notebook</button><button data-p="humide">Saison humide</button><button data-p="orage">Orage</button><button data-p="aucune">Sans pluie</button></div>
+          <div class="rain-ctrl">
+            <div><label for="rInt">Intensité <output id="rIntO"></output></label><input type="range" id="rInt" min="0.5" max="10" step="0.5"></div>
+            <div><label for="rDur">Durée de l'averse <output id="rDurO"></output></label><input type="range" id="rDur" min="1" max="8" step="1"></div>
+            <div><label for="rStart">Heure de début <output id="rStartO"></output></label><input type="range" id="rStart" min="0" max="20" step="1"></div>
+            <div><label for="rSeuil">Seuil d'humidité de base <output id="rSeuilO"></output></label><input type="range" id="rSeuil" min="20" max="45" step="1"></div>
+            <div><label>Jours de pluie</label><div class="rain-days" id="rainDays"></div></div>
+            <label class="switch"><input type="checkbox" id="rLock" checked> Capteur de pluie actif (pompe OFF si pluie &gt; 0)</label>
+          </div>
+        </article>
+      </div>
+      <div class="rain-kpis" id="rainKpis"></div>
+      <article class="panel mt">
+        <div class="panel-head"><div><h3 class="panel-title">Humidité, pluie et pompes sur 14 jours</h3><div class="panel-sub">Cliquez le graphique pour déplacer la lecture · bandes du bas : pompe régulière / intelligente / intelligente + capteur</div></div></div>
+        <div class="legend"><span><i class="sw" style="background:#E07C24"></i>Régulière</span><span><i class="sw" style="background:#9fb4ad"></i>Intelligente (sans capteur)</span><span><i class="sw" style="background:#1FB394"></i>Intelligente + capteur de pluie</span><span><i class="sw block" style="background:#7bc9ed"></i>Pluie (mm/h)</span><span><i class="sw dash" style="color:#e15759"></i>Seuil</span></div>
+        <canvas class="rain-chart" id="rainChart" aria-label="Graphique : humidité du sol, pluie et état des pompes selon la stratégie"></canvas>
+        <div class="rain-note"><b>Hypothèse du notebook :</b> 1 mm de pluie = +1 point d'humidité du sol. La stratégie régulière arrose à heure fixe même sous la pluie ; l'intelligente décide d'après l'humidité et la température ; avec le capteur, toute heure de pluie coupe la pompe. Prototype pédagogique : aucun équipement réel n'est commandé.</div>
+      </article>
+    </section>
+
+    <!-- ===================== MACHINE RÉELLE · ENROULEUR ===================== -->
+    <section class="part reel-part" id="machine">
+      <div class="part-head">
+        <div>
+          <h2 class="part-title"><span class="part-num">↻</span>La machine réelle : enrouleur automoteur</h2>
+          <p class="part-sub">Le jumeau numérique relie maintenant le pilotage intelligent du sol à un système agricole mobile : source d'eau, pompe, filtre, tuyau PE, tambour, turbine et canon sur chariot.</p>
+        </div>
+        <span class="src-chip">HOSE-REEL TRAVELLER · MODÈLE 3D VECTORIEL</span>
+      </div>
+      <article class="panel reel-model-panel">
+        <div class="reel-model-top">
+          <div><strong>Vue de terrain · irrigation par enrouleur</strong><small>Schéma de principe non coté · organes fonctionnels représentés</small></div>
+          <div class="reel-live-label"><i></i>JUMEAU NUMÉRIQUE</div>
+        </div>
+        <div class="reel-svg-frame">
+          <svg id="tp-fieldModel" class="reel-svg" viewBox="0 0 1120 490" role="img" aria-label="Schéma de principe d'une irrigation agricole par enrouleur avec station de pompage, tambour, tuyau et canon mobile">
+      <defs>
+        <linearGradient id="tp-sky" x2="0" y2="1"><stop stop-color="#7dbbd0"/><stop offset="1" stop-color="#e2e5b6"/></linearGradient>
+        <linearGradient id="tp-grass" x2="0" y2="1"><stop stop-color="#7ea34d"/><stop offset="1" stop-color="#416d36"/></linearGradient>
+        <linearGradient id="tp-drum" x2="1" y2="0"><stop stop-color="#10201b"/><stop offset=".45" stop-color="#39463c"/><stop offset="1" stop-color="#101c17"/></linearGradient>
+        <linearGradient id="tp-water" x2="0" y2="1"><stop stop-color="#8ee0fb"/><stop offset="1" stop-color="#238fc3"/></linearGradient>
+        <filter id="tp-shadow"><feGaussianBlur stdDeviation="6"/></filter>
+        <marker id="tp-arrowBlue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#65d0f4"/></marker>
+        <pattern id="tp-rows" width="70" height="44" patternUnits="userSpaceOnUse"><path d="M0 40 Q35 10 70 40" fill="none" stroke="#c4d78b" stroke-opacity=".18" stroke-width="2"/></pattern>
+      </defs>
+      <rect width="1120" height="490" fill="url(#tp-sky)"/>
+      <path d="M0 150 Q190 100 350 146 T700 135 T1120 130V490H0Z" fill="#557653" opacity=".5"/>
+      <path d="M0 205 Q180 170 340 205 T700 190 T1120 185V490H0Z" fill="url(#tp-grass)"/>
+      <path d="M0 210 Q180 170 340 205 T700 190 T1120 185V490H0Z" fill="url(#tp-rows)"/>
+      <path d="M0 0H1120V115Q930 90 760 120T420 120T0 130Z" fill="#d7e9eb" opacity=".18"/>
+      <ellipse cx="565" cy="442" rx="515" ry="23" fill="#102319" opacity=".28" filter="url(#tp-shadow)"/>
+      <!-- Pump intake / source -->
+      <g transform="translate(42 286)">
+        <path d="M0 78Q48 58 96 78V135H0Z" fill="#268ab0" stroke="#d1f0ed" stroke-opacity=".5" stroke-width="2"/>
+        <path d="M0 79Q24 69 48 79T96 79" fill="none" stroke="#8ee0fb" stroke-width="3"/>
+        <rect x="16" y="15" width="72" height="55" rx="8" fill="#687e72" stroke="#d9e5d8" stroke-width="2"/>
+        <rect x="27" y="24" width="48" height="32" rx="5" fill="#203a30"/>
+        <circle cx="51" cy="40" r="13" fill="#3c9e81" stroke="#c3ead4" stroke-width="2"/><path d="M51 30V50M41 40H61" stroke="#dbf6e4" stroke-width="2"/>
+        <path d="M48 15V-5H98" fill="none" stroke="#d3ddd2" stroke-width="7"/>
+        <text x="49" y="158" fill="#f0f8e9" text-anchor="middle" font-size="13" font-weight="700">PRISE D'EAU</text><text x="49" y="175" fill="#d4e6d0" text-anchor="middle" font-size="10">Canal / bassin</text>
+        <text x="49" y="7" fill="#15352a" text-anchor="middle" font-size="10" font-weight="700">POMPE</text>
+      </g>
+      <!-- pressurised feed pipe from station to reel -->
+      <path d="M140 302 C280 280 400 286 555 304 S760 318 847 300" fill="none" stroke="#253b30" stroke-width="14" stroke-linecap="round"/>
+      <path d="M140 302 C280 280 400 286 555 304 S760 318 847 300" fill="none" stroke="#62c7eb" stroke-width="5" stroke-linecap="round"/>
+      <path d="M160 299 C330 286 520 304 780 306" fill="none" stroke="#c9f0ff" stroke-width="2" stroke-dasharray="7 12" marker-end="url(#tp-arrowBlue)" opacity=".8"/>
+      <g transform="translate(320 258)"><rect width="104" height="42" rx="8" fill="#f0f4df" stroke="#42634a" stroke-width="2"/><text x="52" y="17" fill="#294c3b" font-size="10" text-anchor="middle" font-weight="700">FILTRE</text><text x="52" y="30" fill="#527261" font-size="8" text-anchor="middle">+ débitmètre</text></g>
+      <!-- mobile reel trailer wheels / chassis -->
+      <g id="tp-reelRig">
+        <path d="M735 367H1072L1090 389H710Z" fill="#6d7a65" stroke="#263d2d" stroke-width="3"/>
+        <path d="M750 356L790 215H988L1046 356Z" fill="#314e3c" stroke="#d6dfc9" stroke-width="4"/>
+        <circle cx="797" cy="402" r="30" fill="#202b24" stroke="#97a58e" stroke-width="7"/><circle cx="797" cy="402" r="10" fill="#acb7a2"/>
+        <circle cx="1040" cy="402" r="30" fill="#202b24" stroke="#97a58e" stroke-width="7"/><circle cx="1040" cy="402" r="10" fill="#acb7a2"/>
+        <!-- reel side frame -->
+        <path d="M826 353L826 190L1007 190L1007 353" fill="none" stroke="#9aa797" stroke-width="12" stroke-linejoin="round"/>
+        <g id="tp-reelDrum">
+          <ellipse cx="916" cy="270" rx="99" ry="137" fill="#0d1d18" stroke="#111c16" stroke-width="8"/>
+          <ellipse cx="916" cy="270" rx="85" ry="126" fill="url(#tp-drum)" stroke="#86a37b" stroke-width="5"/>
+          <g stroke="#090f0c" stroke-width="12" fill="none" opacity=".98">
+            <ellipse cx="916" cy="270" rx="74" ry="120"/><ellipse cx="916" cy="270" rx="63" ry="120"/><ellipse cx="916" cy="270" rx="52" ry="120"/><ellipse cx="916" cy="270" rx="41" ry="120"/><ellipse cx="916" cy="270" rx="30" ry="120"/>
+          </g>
+          <ellipse cx="916" cy="270" rx="16" ry="24" fill="#a7b99a" stroke="#233b2e" stroke-width="5"/>
+          <path d="M916 246V294M900 270H932" stroke="#253c30" stroke-width="5"/>
+        </g>
+        <path d="M843 366L790 202L810 190L877 365" fill="none" stroke="#b8c4ae" stroke-width="9"/>
+        <rect x="833" y="154" width="166" height="24" rx="6" fill="#2d5540" stroke="#b5c9a8" stroke-width="2"/>
+        <text x="916" y="170" fill="#ecf5e6" font-size="10" text-anchor="middle" font-weight="700">TAMBOUR ENROULEUR</text>
+        <rect x="1031" y="300" width="60" height="26" rx="6" fill="#6e8b56" stroke="#e0e8d3" stroke-width="2"/><text x="1061" y="317" fill="#132b1e" font-size="8" text-anchor="middle" font-weight="700">TURBINE</text>
+      </g>
+      <!-- PE hose lying across field from reel to traveller -->
+      <path d="M862 288 C755 330 685 345 600 352 S412 365 247 347" fill="none" stroke="#101814" stroke-width="15" stroke-linecap="round"/>
+      <path d="M862 288 C755 330 685 345 600 352 S412 365 247 347" fill="none" stroke="#4f6754" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+      <path id="tp-waterFlowPath" d="M860 288 C755 330 685 345 600 352 S412 365 247 347" fill="none" stroke="#60d1f4" stroke-width="5" stroke-linecap="round" marker-end="url(#tp-arrowBlue)"/>
+      <!-- traveller trolley, moved by JS -->
+      <g id="tp-traveller" transform="translate(0 0)">
+        <g transform="translate(220 315)">
+          <path d="M0 48H82L91 61H-5Z" fill="#a9b4a0" stroke="#23392b" stroke-width="3"/>
+          <circle cx="12" cy="65" r="10" fill="#26342a" stroke="#acb8a4" stroke-width="3"/><circle cx="74" cy="65" r="10" fill="#26342a" stroke="#acb8a4" stroke-width="3"/>
+          <path d="M37 48V-22M37 -22L49 -39" stroke="#c5d1c1" stroke-width="8" stroke-linecap="round"/>
+          <path d="M48 -40L58 -59" stroke="#394d42" stroke-width="13" stroke-linecap="round"/>
+          <path d="M48 -40L58 -59" stroke="#d4ded1" stroke-width="4" stroke-linecap="round"/>
+          <path d="M57 -58L70 -64" stroke="#253e31" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="40" cy="-21" r="8" fill="#dbe5d7" stroke="#4b6655" stroke-width="3"/>
+          <text x="42" y="91" fill="#f4f8e9" font-size="10" font-weight="700" text-anchor="middle">CHARIOT CANON</text>
+          <g class="spray" fill="none" stroke="#c9f0ff" stroke-width="3" stroke-linecap="round">
+            <path d="M70 -65Q112 -119 173 -121"/><path d="M70 -65Q118 -93 205 -82"/><path d="M70 -65Q135 -75 225 -36"/><path d="M70 -65Q110 -140 140 -161"/>
+          </g>
+          <g class="droplet" fill="#d7f5ff"><circle cx="114" cy="-107" r="3"/><circle cx="153" cy="-89" r="2.5"/><circle cx="184" cy="-59" r="3"/><circle cx="139" cy="-141" r="2.5"/><circle cx="203" cy="-27" r="2"/></g>
+        </g>
+      </g>
+      <!-- callout labels -->
+      <g font-family="DM Sans, sans-serif">
+        <path d="M895 115V132" stroke="#f5f7e9" stroke-width="1.5"/><rect x="824" y="83" width="143" height="29" rx="7" fill="#102c20" stroke="#c4ec85"/><text x="895" y="102" font-size="11" fill="#e7f5d2" text-anchor="middle" font-weight="700">Tuyau PE enroulé</text>
+        <path d="M487 374V399" stroke="#f5f7e9" stroke-width="1.5"/><rect x="414" y="399" width="147" height="30" rx="7" fill="#102c20" stroke="#c4ec85"/><text x="487" y="418" font-size="11" fill="#e7f5d2" text-anchor="middle">Tuyau déroulé</text>
+        <path d="M265 246L265 270" stroke="#f5f7e9" stroke-width="1.5"/><rect x="189" y="214" width="152" height="30" rx="7" fill="#102c20" stroke="#c4ec85"/><text x="265" y="233" font-size="11" fill="#e7f5d2" text-anchor="middle">Canon mobile</text>
+        <rect x="28" y="18" width="245" height="29" rx="7" fill="#102c20" fill-opacity=".9"/><text x="150" y="37" font-size="11" fill="#e7f5d2" text-anchor="middle">Sens de déplacement du chariot →</text>
+      </g>
+      </svg>
+          <div class="reel-scene-caption"><span><b>01</b> Prise d'eau & pompe</span><span><b>02</b> Tuyau PE & tambour</span><span><b>03</b> Chariot canon mobile</span></div>
+        </div>
+        <div class="reel-legend">
+          <span><i class="reel-swatch water"></i>Eau sous pression</span>
+          <span><i class="reel-swatch machine"></i>Enrouleur / chariot</span>
+          <span><i class="reel-swatch crop"></i>Parcelle agricole</span>
+          <span><i class="reel-swatch signal"></i>Contrôle intelligent</span>
+        </div>
+      </article>
+
+      <div class="reel-under-grid">
+        <article class="panel reel-flow-panel">
+          <div class="reel-panel-heading"><div><span class="reel-overline">LE PARCOURS DE L'EAU</span><h3>Du canal jusqu'au canon</h3></div><span class="reel-step-count">05 ÉTAPES</span></div>
+          <div class="reel-flow-list">
+            <div class="reel-flow-step"><span>01</span><div><b>Source + pompe</b><small>Prélèvement depuis un canal, un bassin ou un réseau d'irrigation.</small></div><em>PRESSION</em></div>
+            <div class="reel-flow-step"><span>02</span><div><b>Filtre + capteurs</b><small>Filtration et suivi du débit ainsi que de la pression.</small></div><em>MESURE</em></div>
+            <div class="reel-flow-step"><span>03</span><div><b>Turbine + réducteur</b><small>L'énergie hydraulique entraîne le rembobinage du tambour.</small></div><em>TRACTION</em></div>
+            <div class="reel-flow-step"><span>04</span><div><b>Tuyau PE haute pression</b><small>Le tuyau se déroule sur la parcelle puis revient progressivement.</small></div><em>TRANSPORT</em></div>
+            <div class="reel-flow-step"><span>05</span><div><b>Chariot + canon</b><small>Le canon arrose pendant que le chariot revient vers l'enrouleur.</small></div><em>ASPERSION</em></div>
+          </div>
+        </article>
+        <article class="panel reel-principle-panel">
+          <div class="reel-panel-heading"><div><span class="reel-overline">LA LOGIQUE DU SYSTÈME</span><h3>Deux boucles qui coopèrent</h3></div><span class="reel-orbit-icon">⌘</span></div>
+          <div class="reel-loop-card soil"><span class="reel-loop-icon">◉</span><div><b>Décision agronomique</b><small>Humidité du sol + température → seuil ajusté → autorisation d'irriguer.</small></div><label>QUAND ?</label></div>
+          <div class="reel-loop-connector"><span></span><small>ORDRE DE COMMANDE</small><span></span></div>
+          <div class="reel-loop-card machine"><span class="reel-loop-icon">↻</span><div><b>Exécution hydraulique</b><small>Débit + pression + vitesse → volume distribué et dose théorique.</small></div><label>COMMENT ?</label></div>
+          <div class="reel-principle-note"><b>Important :</b> l'IoT surveille et autorise le cycle. Sur un enrouleur automoteur classique, la turbine et le réducteur assurent généralement le rembobinage mécanique.</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================== SIMULATEUR DE L'ENROULEUR ===================== -->
+    <section class="part reel-part" id="reelSimulation">
+      <div class="part-head">
+        <div>
+          <h2 class="part-title"><span class="part-num">↗</span>Simulateur hydraulique interactif</h2>
+          <p class="part-sub">Réglez la machine, lancez un passage et observez le chariot, le tambour, le débit, le volume cumulé, la surface et la dose brute calculée.</p>
+        </div>
+        <span class="src-chip">SIMULATION DE TERRAIN</span>
+      </div>
+      <div class="reel-sim-grid">
+        <article class="panel reel-controls-panel">
+          <div class="reel-panel-heading"><div><span class="reel-overline">CONFIGURATION</span><h3>Paramètres de la machine</h3></div><span class="reel-knob-icon">⚙</span></div>
+          <div class="reel-control">
+            <label for="reel-flow">Débit du canon <output id="reel-flowOut">18 m³/h</output></label>
+            <input id="reel-flow" type="range" min="5" max="40" step="1" value="18">
+            <div class="reel-range-scale"><span>5 m³/h</span><span>40 m³/h</span></div>
+          </div>
+          <div class="reel-control">
+            <label for="reel-hose">Longueur du tuyau <output id="reel-hoseOut">300 m</output></label>
+            <input id="reel-hose" type="range" min="100" max="500" step="10" value="300">
+            <div class="reel-range-scale"><span>100 m</span><span>500 m</span></div>
+          </div>
+          <div class="reel-control">
+            <label for="reel-speed">Vitesse de rembobinage <output id="reel-speedOut">30 m/h</output></label>
+            <input id="reel-speed" type="range" min="5" max="80" step="1" value="30">
+            <div class="reel-range-scale"><span>5 m/h</span><span>80 m/h</span></div>
+          </div>
+          <div class="reel-control">
+            <label for="reel-width">Largeur arrosée <output id="reel-widthOut">60 m</output></label>
+            <input id="reel-width" type="range" min="20" max="100" step="5" value="60">
+            <div class="reel-range-scale"><span>20 m</span><span>100 m</span></div>
+          </div>
+          <div class="reel-control">
+            <label for="reel-pressure">Pression au canon <output id="reel-pressureOut">5,0 bar</output></label>
+            <input id="reel-pressure" type="range" min="2" max="8" step="0.5" value="5">
+            <div class="reel-range-scale"><span>2 bar</span><span>8 bar</span></div>
+          </div>
+          <div class="reel-controls-note"><span>ⓘ</span><p>La pression est une consigne indicative : le débit réel dépend de la buse du canon et de la pression mesurée.</p></div>
+          <div class="reel-mode-box">
+            <div><b>Pilotage intelligent par le sol</b><small>Utilise l'état ON/OFF produit par l'algorithme de la simulation 14 jours.</small></div>
+            <button class="btn btn-quiet" id="reelAutoToggle" type="button" aria-pressed="false">Activer</button>
+          </div>
+          <div class="reel-btn-row">
+            <button class="btn btn-primary" id="reelRun" type="button">▶ Démonstration</button>
+            <button class="btn btn-secondary" id="reelStop" type="button">■ Arrêter</button>
+          </div>
+          <div class="reel-btn-row reel-btn-row-secondary">
+            <button class="btn btn-quiet" id="reelStep" type="button">+ 1 heure</button>
+            <button class="btn btn-quiet" id="reelComplete" type="button">Terminer le passage</button>
+            <button class="btn btn-quiet" id="reelReset" type="button">↺ Réinitialiser</button>
+          </div>
+        </article>
+
+        <article class="panel reel-state-panel">
+          <div class="reel-panel-heading"><div><span class="reel-overline">TÉLÉMÉTRIE DU JUMEAU NUMÉRIQUE</span><h3>État de fonctionnement</h3></div><span class="reel-live-label" id="reelMachineState"><i></i>EN ATTENTE</span></div>
+          <div class="reel-status-grid">
+            <div class="reel-status-card"><small>POMPE / ALIMENTATION</small><b id="reelPumpStatus">À L'ARRÊT</b></div>
+            <div class="reel-status-card"><small>CANON D'ASPERSION</small><b id="reelSprinklerStatus">INACTIF</b></div>
+            <div class="reel-status-card"><small>VITESSE CHARIOT</small><b id="reelCartSpeed">30 m/h</b></div>
+            <div class="reel-status-card"><small>TEMPS ÉCOULÉ</small><b id="reelElapsed">0,0 h</b></div>
+            <div class="reel-status-card"><small>VOLUME UTILISÉ</small><b id="reelUsedWater">0,0 m³</b></div>
+            <div class="reel-status-card"><small>POSITION CHARIOT</small><b id="reelCartPosition">100 %</b></div>
+          </div>
+          <div class="reel-progress-wrap">
+            <div><span>Progression du rembobinage</span><b id="reelProgressLabel">0 %</b></div>
+            <div class="reel-progress-track"><span id="reelProgressFill"></span></div>
+          </div>
+          <div class="reel-sensor-panel" id="reelSensorPanel">
+            <div class="reel-sensor-icon">◉</div>
+            <div class="reel-sensor-main"><div class="reel-sensor-title">Retour du contrôleur de sol <span id="reelSensorScenario">SCÉNARIO NORMAL</span></div><div class="reel-sensor-values"><div><small>Humidité</small><b id="reelSoilHumidity">— %</b></div><div><small>Température</small><b id="reelSoilTemp">— °C</b></div><div><small>Seuil appliqué</small><b id="reelSoilThreshold">— %</b></div></div></div>
+            <div class="reel-sensor-decision" id="reelSoilDecision">EN ATTENTE</div>
+          </div>
+          <div class="reel-decision" id="reelDecision"><b>Prêt.</b> Lancez une démonstration manuelle ou activez le pilotage intelligent puis démarrez le rejeu des capteurs dans « Pompe virtuelle ».</div>
+          <div class="reel-safety-note"><span>⚠</span><p>Prototype logiciel pédagogique uniquement. Aucun moteur, relais, électrovanne ou équipement physique n'est commandé depuis cette page.</p></div>
+        </article>
+      </div>
+
+      <div class="reel-results-grid">
+        <article class="panel reel-chart-panel">
+          <div class="reel-panel-heading"><div><span class="reel-overline">ÉVOLUTION DU PASSAGE</span><h3>Volume d'eau distribué</h3><small>Volume cumulé simulé pendant le rembobinage</small></div><span class="reel-chart-unit">m³</span></div>
+          <canvas id="reelPassChart" height="220" aria-label="Graphique du volume d'eau cumulé pendant le passage"></canvas>
+          <div class="reel-chart-legend"><i></i>Volume cumulé · progression du passage</div>
+        </article>
+        <article class="panel reel-calcul-panel">
+          <div class="reel-panel-heading"><div><span class="reel-overline">DIMENSIONNEMENT RAPIDE</span><h3>Calculs hydrauliques</h3><small>Recalculés automatiquement selon les réglages</small></div><span class="reel-calcul-icon">∑</span></div>
+          <div class="reel-calcs">
+            <div><span>Durée du passage</span><b id="reelDurationText">10,0 h</b><i><span id="reelDurationBar"></span></i></div>
+            <div><span>Volume théorique</span><b id="reelVolumeText">180 m³</b><i><span id="reelVolumeBar"></span></i></div>
+            <div><span>Dose brute estimée</span><b id="reelDepthText">10,0 mm</b><i><span id="reelDepthBar"></span></i></div>
+            <div><span>Surface couverte</span><b id="reelAreaText">1,80 ha</b><i><span id="reelAreaBar"></span></i></div>
+          </div>
+          <div class="reel-formula-note">Durée = longueur ÷ vitesse · Surface = longueur × largeur · Volume = débit × durée · Dose brute = volume ÷ (surface en ha × 10).</div>
+        </article>
+      </div>
+      <div class="reel-footnote"><b>Lecture des deux modèles :</b> le simulateur « sol » conserve le débit de sa pompe virtuelle (100 L/h par défaut) pour étudier l'algorithme. Le simulateur d'enrouleur calcule séparément un débit agricole en m³/h. En pilotage intelligent, seule la décision ON/OFF du premier modèle est transmise au second ; leurs volumes ne sont jamais additionnés ni confondus.</div>
+    </section>
+
+    <section class="part" id="pompe" style="margin-top:6px">
+      <div class="part-head">
+        <div><h2 class="part-title"><span class="part-num">03</span>Pompe virtuelle en temps réel</h2><p class="part-sub">Rejeu heure par heure de <code>simuler_pompe()</code> : à chaque mesure, l'algorithme de la partie 2 décide, la pompe apporte <b id="lblApport">10 %</b> d'humidité par heure et le jumeau numérique fait évoluer le sol.</p></div>
+        <span class="src-chip">NOTEBOOK · PARTIE 3</span>
+      </div>
+      <div class="grid-main">
+        <article class="panel">
+          <div class="panel-head"><div><h3 class="panel-title">Humidité du sol et arrosages</h3><div class="panel-sub" id="liveSub">Scénario normal · 14 jours</div></div><select class="select" id="chartRange" aria-label="Fenêtre affichée"><option value="all">Toute la période</option><option value="72">72 dernières heures</option><option value="24">24 dernières heures</option></select></div>
+          <div class="legend"><span><i class="sw" style="background:var(--c-int)"></i>Humidité simulée (avec pompe)</span><span><i class="sw dash" style="color:#a7c2b5"></i>Seuil de décision</span><span><i class="sw block" style="background:var(--c-int);opacity:.85"></i>Pompe active</span></div>
+          <div class="chart-wrap"><canvas class="chart lg" id="liveChart" aria-label="Graphique : humidité du sol simulée avec la pompe virtuelle"></canvas></div>
+          <div class="chart-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>Le seuil suit la température (25 / 30 / 35 %) tant que la pompe est arrêtée, puis passe à 60 % (seuil d'arrêt) pendant l'arrosage.</span></div>
+          <div class="panel-head" style="margin:16px 0 8px"><div><h3 class="panel-title" style="font-size:13px">Température ambiante</h3><div class="panel-sub">Capteur virtuel · cycle jour/nuit, maximum vers 15 h</div></div><span class="temp-tag" id="tempCondition" style="font:9px var(--mono);color:var(--amber);background:rgba(244,197,106,.09);padding:5px 7px;border-radius:6px">—</span></div>
+          <div class="chart-wrap"><canvas class="chart xs" id="tempChart" aria-label="Graphique : température ambiante"></canvas></div>
+        </article>
+        <div class="stack">
+          <article class="panel automation-panel" id="automation">
+            <div class="panel-head"><div><h3 class="panel-title">Centre d'automatisation</h3><div class="panel-sub">decider_arrosage() · actionneur virtuel</div></div><span class="live-pill" style="padding:6px 9px;font-size:8px"><span class="pulse"></span>AUTO</span></div>
+            <div class="system-state"><div><div class="state-label">Décision actuelle</div><div class="state-value" id="decisionText">Surveillance active</div></div><span class="state-dot" id="decisionDot"></span></div>
+            <div class="pump-visual"><div class="pump-icon" id="pumpIcon"><span class="pump-glow"></span><svg viewBox="0 0 80 80" fill="none"><path d="M13 32h39a11 11 0 0 1 11 11v13H23a10 10 0 0 1-10-10V32Z" fill="#1a5745" stroke="#92e5aa" stroke-width="2"/><path d="M63 39h5a7 7 0 0 1 0 14h-5" stroke="#92e5aa" stroke-width="3"/><circle cx="39" cy="43" r="12" fill="#0b3029" stroke="#b5f1c2" stroke-width="2"/><path d="M39 34v18m-9-9h18" stroke="#b5f1c2" stroke-width="2.5" stroke-linecap="round"/><path d="M22 32v-8h23v8" stroke="#92e5aa" stroke-width="2"/><path d="M27 57v6m25-6v6" stroke="#92e5aa" stroke-width="3" stroke-linecap="round"/></svg></div><div><div class="pump-name">Pompe d'irrigation P-01</div><div class="pump-desc" id="pumpDesc">Apport 10 %/h · débit 100 L/h</div><div class="pump-status" id="pumpVisualStatus">● POMPE À L'ARRÊT</div></div></div>
+            <div class="logic-list">
+              <div class="logic-row"><span>Seuil appliqué maintenant</span><strong id="logicNow">30 %</strong></div>
+              <div class="logic-row"><span>Seuil de base (15–30 °C)</span><strong id="logicBase">30 %</strong></div>
+              <div class="logic-row"><span>Chaud (&gt; 30 °C) / froid (&lt; 15 °C)</span><strong id="logicHotCold">35 % / 25 %</strong></div>
+              <div class="logic-row"><span>Seuil d'arrêt</span><strong id="logicStop">60 %</strong></div>
+              <div class="logic-row"><span>Durée pompe cumulée</span><strong id="logicDuration">0 h</strong></div>
+              <div class="logic-row"><span>Arrosages effectués</span><strong id="logicCycles">0</strong></div>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><div><h3 class="panel-title">Historique des arrosages</h3><div class="panel-sub">Début, fin et durée de chaque cycle de pompe</div></div><span class="src-chip" id="histCount">0 CYCLE</span></div>
+            <div id="historyBox"></div>
+          </article>
+        </div>
+      </div>
+      <div class="runbar">
+        <div class="run-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="runMessage">Prêt · 336 mesures horaires.</span></div>
+        <div class="run-actions">
+          <label class="speed" for="speed">VITESSE<select class="select" id="speed"><option value="140">×1</option><option value="60" selected>×2</option><option value="20">×6</option><option value="5">×25</option></select></label>
+          <button class="btn btn-quiet" id="resetBtn">↺ Réinitialiser</button><button class="btn btn-secondary" id="pauseBtn" disabled>Ⅱ Pause</button><button class="btn btn-primary" id="runBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m8 5 12 7-12 7z"/></svg>Démarrer</button>
+        </div>
+      </div>
+      <div class="progress"><span id="progressBar"></span></div>
+    </section>
+
+    <!-- ===================== PARTIE 1 — DONNÉES ===================== -->
+    <section class="part" id="donnees">
+      <div class="part-head">
+        <div><h2 class="part-title"><span class="part-num">01</span>Simulation des données</h2><p class="part-sub">Capteurs virtuels et jumeau numérique du sol : 4 scénarios de 14 jours (336 mesures horaires chacun), bruit de capteur, pannes simulées puis nettoyage des données.</p></div>
+        <span class="src-chip">NOTEBOOK · PARTIE 1</span>
+      </div>
+      <div class="chips" id="hypoChips"></div>
+      <article class="panel">
+        <div class="panel-head"><div><h3 class="panel-title">Tableau récapitulatif des scénarios</h3><div class="panel-sub">Sans arrosage · l'autonomie hydrique est le nombre d'heures avant que le sol passe sous 35 %</div></div><span class="src-chip">RÉSUMÉ</span></div>
+        <div class="table-wrap"><table class="dt" id="summaryTable"></table></div>
+      </article>
+      <div class="grid-2 mt">
+        <article class="panel">
+          <div class="panel-head"><div><h3 class="panel-title">Humidité du sol sans arrosage selon la température</h3><div class="panel-sub">Mesures nettoyées · plus il fait chaud, plus le sol sèche vite</div></div></div>
+          <div class="legend"><span><i class="sw" style="background:var(--c-normal)"></i>Normal</span><span><i class="sw" style="background:var(--c-limite)"></i>Limite</span><span><i class="sw" style="background:var(--c-canicule)"></i>Canicule</span><span><i class="sw dash" style="color:var(--c-drought)"></i>Seuil d'arrosage 35 %</span></div>
+          <div class="chart-wrap"><canvas class="chart" id="scenarioChart" aria-label="Graphique : humidité sans arrosage par scénario"></canvas></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><div><h3 class="panel-title">Capteur défaillant : effet du nettoyage</h3><div class="panel-sub">Valeurs manquantes et aberrantes (0 / 100 %) supprimées par médiane glissante puis interpolées</div></div></div>
+          <div class="legend"><span><i class="sw dot" style="background:#8a9b96"></i>Mesure brute</span><span><i class="sw dot" style="background:var(--red)"></i>Panne détectée</span><span><i class="sw" style="background:var(--c-int)"></i>Après nettoyage</span><span><i class="sw dash" style="color:#e8f2ec"></i>Valeur réelle du sol</span></div>
+          <div class="chart-wrap"><canvas class="chart" id="cleanChart" aria-label="Graphique : nettoyage du capteur défaillant"></canvas></div>
+        </article>
+      </div>
+      <article class="panel mt">
+        <div class="panel-head"><div><h3 class="panel-title">Aperçu du jeu de données</h3><div class="panel-sub" id="previewSub">Scénario normal · 8 premières lignes</div></div><div class="seg sm" id="previewSeg"><button data-off="0" class="on">Début</button><button data-off="anom">Pannes</button><button data-off="end">Fin</button></div></div>
+        <div class="table-wrap"><table class="dt" id="previewTable"></table></div>
+      </article>
+    </section>
+
+    <!-- ===================== PARTIE 2 — ALGORITHME ===================== -->
+    <section class="part" id="algorithme">
+      <div class="part-head">
+        <div><h2 class="part-title"><span class="part-num">02</span>Algorithme intelligent</h2><p class="part-sub">Un seuil d'humidité qui s'adapte à la température, avec hystérésis : la pompe démarre sous le seuil ajusté et ne s'arrête qu'une fois le seuil d'arrêt atteint.</p></div>
+        <span class="src-chip">NOTEBOOK · PARTIE 2</span>
+      </div>
+      <div class="grid-3">
+        <article class="panel">
+          <div class="panel-head"><div><h3 class="panel-title">seuil_ajuste(température)</h3><div class="panel-sub">Seuil de déclenchement selon la température</div></div></div>
+          <div class="ladder" id="ladder"></div>
+          <div class="hyst" id="hystText"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><div><h3 class="panel-title">Tester la décision</h3><div class="panel-sub">decider_arrosage(humidité, température, pompe_active)</div></div></div>
+          <div class="tester">
+            <div><label for="tH">Humidité du sol <output id="tHOut">33 %</output></label><input type="range" id="tH" min="0" max="100" step="1" value="33"></div>
+            <div><label for="tT">Température <output id="tTOut">35 °C</output></label><input type="range" id="tT" min="0" max="48" step="1" value="35"></div>
+            <label class="switch"><input type="checkbox" id="tP"> Pompe déjà active</label>
+            <div class="verdict" id="verdict"><div><div class="state-label">Décision</div><strong id="verdictVal">ON</strong><small id="verdictWhy">—</small></div><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" style="color:#86a597"><path d="M12 3s7 7.1 7 12a7 7 0 1 1-14 0c0-4.9 7-12 7-12Z"/></svg></div>
+          </div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><div><h3 class="panel-title">Tests rapides</h3><div class="panel-sub">Les 6 cas du notebook, évalués en direct</div></div><span class="src-chip" id="testScore">6/6</span></div>
+          <div class="tests" id="tests"></div>
+          <div style="margin-top:14px">
+            <div class="state-label">Décisions sur le jeu de données (1 344 lignes)</div>
+            <div class="split" id="decSplit"></div>
+            <div class="mini-stats"><div class="mini"><small>Pompe ON</small><strong id="decOn">—</strong><span>heures</span></div><div class="mini"><small>Pompe OFF</small><strong id="decOff">—</strong><span>heures</span></div></div>
+            <div class="panel-sub" style="margin-top:8px">Sans rétroaction de la pompe : l'algorithme est appliqué aux mesures nettoyées des 4 scénarios.</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================== PARTIE 4 — ANALYSE ===================== -->
+    <section class="part" id="analyse">
+      <div class="part-head">
+        <div><h2 class="part-title"><span class="part-num">04</span>Analyse &amp; visualisation</h2><p class="part-sub" id="analyseSub">Irrigation régulière (tous les jours à 6 h pendant 2 h) contre irrigation intelligente (seuil 35 %, relevé de 5 points au-dessus de 32 °C, arrêt à 55 % ou après 6 h) sur les mêmes conditions météo.</p></div>
+        <span class="src-chip">NOTEBOOK · PARTIE 4</span>
+      </div>
+      <article class="panel">
+        <div class="panel-head"><div><h3 class="panel-title">Comparaison irrigation régulière vs intelligente (14 jours)</h3><div class="panel-sub">Débit pompe 6 %/h · 100 L par heure de pompe</div></div><span class="src-chip">TABLEAU</span></div>
+        <div class="table-wrap"><table class="dt" id="compareTable"></table></div>
+      </article>
+      <article class="panel mt">
+        <div class="panel-head"><div><h3 class="panel-title">Humidité du sol sur 14 jours, par scénario</h3><div class="panel-sub">Zone rouge : sécheresse sous le seuil · bandes du bas : moments où chaque pompe travaille</div></div></div>
+        <div class="legend"><span><i class="sw" style="background:var(--c-reg)"></i>Régulière</span><span><i class="sw" style="background:var(--c-int)"></i>Intelligente</span><span><i class="sw block" style="background:var(--c-reg)"></i>Pompe régulière</span><span><i class="sw block" style="background:var(--c-int)"></i>Pompe intelligente</span><span><i class="sw block" style="background:rgba(225,87,89,.3)"></i>Zone de sécheresse</span></div>
+        <div class="grid-3" id="multiples"></div>
+      </article>
+      <article class="panel mt">
+        <div class="panel-head"><div><h3 class="panel-title">Bilan des indicateurs par scénario</h3><div class="panel-sub">Consommation d'eau, nombre d'arrosages et part du temps passée sous le seuil</div></div><div class="legend" style="margin:0"><span><i class="sw block" style="background:var(--c-reg)"></i>Régulière</span><span><i class="sw block" style="background:var(--c-int)"></i>Intelligente</span></div></div>
+        <div class="grid-3">
+          <div><div class="multiple-title"><strong>Consommation d'eau (L)</strong></div><canvas class="chart md" id="barWater" aria-label="Graphique : consommation d'eau"></canvas></div>
+          <div><div class="multiple-title"><strong>Nombre d'arrosages</strong></div><canvas class="chart md" id="barCycles" aria-label="Graphique : nombre d'arrosages"></canvas></div>
+          <div><div class="multiple-title"><strong>Temps sous le seuil (%)</strong></div><canvas class="chart md" id="barBelow" aria-label="Graphique : temps sous le seuil"></canvas></div>
+        </div>
+      </article>
+      <article class="panel mt">
+        <div class="panel-head"><div><h3 class="panel-title">Carte de chaleur de l'humidité (jour × heure)</h3><div class="panel-sub">Chaque case = une heure · lignes = jours 1 à 14</div></div><div class="seg sm" id="heatSeg"><button data-sc="normal">Normal</button><button data-sc="limite">Limite</button><button data-sc="canicule" class="on">Canicule</button></div></div>
+        <div class="heat-pair">
+          <div><h4>Irrigation régulière <span id="heatRegL">—</span></h4><canvas class="chart" id="heatReg" style="height:250px" aria-label="Carte de chaleur : irrigation régulière"></canvas></div>
+          <div><h4>Irrigation intelligente <span id="heatIntL">—</span></h4><canvas class="chart" id="heatInt" style="height:250px" aria-label="Carte de chaleur : irrigation intelligente"></canvas></div>
+        </div>
+        <div class="heat-legend"><span>20 %</span><span class="ramp" id="heatRamp"></span><span>100 %</span><span style="margin-left:6px">Humidité du sol</span></div>
+      </article>
+    </section>
+
+    <section class="circuit-section part" id="circuit">
+      <div class="panel-head" style="margin:20px 2px 11px;align-items:center">
+        <div><div class="eyebrow" style="margin-bottom:6px">ARCHITECTURE MATÉRIELLE · PROTOTYPE VIRTUEL</div><h3 class="panel-title" style="font-size:17px">Circuit électronique & câblage</h3><div class="panel-sub">Schéma de référence Arduino Uno · capteurs, relais et indicateurs</div></div>
+        <div class="circuit-meta"><span class="circuit-chip">ARDUINO UNO R3</span><span class="circuit-chip">5 V · LOGIQUE</span></div>
+      </div>
+      <article class="panel circuit-panel">
+        <div class="circuit-top">
+          <div><h3 class="panel-title">Vue d'ensemble du circuit</h3><div class="panel-sub">Les lignes colorées représentent les liaisons électriques entre les composants.</div></div>
+          <div class="circuit-status" id="circuitPumpStatus"><i></i><span>POMPE VIRTUELLE · À L’ARRÊT</span></div>
+        </div>
+        <div class="circuit-canvas-wrap">
+          <div class="circuit-scroll">
+            <svg class="circuit-svg" viewBox="0 0 1200 680" role="img" aria-label="Schéma de câblage d'un système d'irrigation intelligente avec Arduino Uno, capteur DHT22, potentiomètre, relais, LEDs et pompe virtuelle">
+              <defs>
+                <linearGradient id="unoBoard" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1b694d"/><stop offset="1" stop-color="#0e3d32"/></linearGradient>
+                <linearGradient id="sensorBody" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d7ece0"/><stop offset="1" stop-color="#9fcbb2"/></linearGradient>
+                <linearGradient id="relayBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#214d43"/><stop offset="1" stop-color="#102f2c"/></linearGradient>
+                <filter id="cShadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000" flood-opacity=".25"/></filter>
+              </defs>
+              <!-- wiring, behind devices -->
+              <g aria-label="Liaisons électriques">
+                <!-- DHT22 signal D2 -->
+                <path class="c-wire signal" d="M286 160H345V205H846V306H822"/>
+                <!-- DHT power and ground -->
+                <path class="c-wire power" d="M286 188H326V618H690V570"/>
+                <path class="c-wire ground" d="M286 216H340V640H748V570"/>
+                <!-- Potentiometer signal A0, power and ground -->
+                <path class="c-wire analog" d="M286 455H365V530H425V570"/>
+                <path class="c-wire power" d="M286 426H316V618H690V570"/>
+                <path class="c-wire ground" d="M286 484H350V640H748V570"/>
+                <!-- Relay control D8 -->
+                <path class="c-wire relay" d="M822 350H850V156H886"/>
+                <!-- Relay 5V / GND -->
+                <path class="c-wire power" d="M690 570H850V190H886"/>
+                <path class="c-wire ground" d="M748 570H865V225H886"/>
+                <!-- LEDs with series resistors -->
+                <path class="c-wire led-green" d="M822 390H858V340H888"/>
+                <path class="c-wire led-red" d="M822 430H858V431H888"/>
+                <path class="c-wire ground" d="M1132 340H1160V640H748"/>
+                <path class="c-wire ground" d="M1132 431H1160"/>
+                <!-- Relay contact / virtual pump loop -->
+                <path class="c-wire load" d="M1138 143H1170V572H1132"/>
+                <path class="c-wire load" d="M1138 180H1150V590H1132"/>
+                <path class="c-water-flow" id="circuitWaterFlow" d="M1110 520H1150V554H1110" fill="none" stroke="#74e7a0" stroke-width="4"/>
+              </g>
+              <!-- DHT22 module -->
+              <g filter="url(#cShadow)">
+                <rect x="48" y="84" width="238" height="176" rx="15" class="c-component"/>
+                <text x="66" y="110" class="c-part-label">DHT22</text><text x="66" y="128" class="c-small">TEMPÉRATURE & HUMIDITÉ AIR</text>
+                <rect x="76" y="144" width="105" height="83" rx="9" fill="url(#sensorBody)" stroke="#edf8ef" stroke-width="1.2"/>
+                <path d="M91 158h75M91 166h75M91 174h75M91 182h75M91 190h75M91 198h75M91 206h75" stroke="#78a58b" stroke-width="2" opacity=".7"/>
+                <circle cx="128" cy="185" r="17" fill="#b7d9c3" stroke="#659a7b" stroke-width="1.2"/><path d="M128 172v26m-10-13h20" stroke="#527c63" stroke-width="2" stroke-linecap="round"/>
+                <text x="198" y="163" class="c-small">DATA</text><text x="198" y="191" class="c-small">VCC</text><text x="198" y="219" class="c-small">GND</text>
+                <circle cx="286" cy="188" r="5" class="c-terminal"/><circle cx="286" cy="160" r="5" class="c-terminal"/><circle cx="286" cy="216" r="5" class="c-terminal"/>
+                <text x="66" y="245" class="c-small">Module 3 broches</text>
+              </g>
+              <!-- Potentiometer -->
+              <g filter="url(#cShadow)">
+                <rect x="48" y="374" width="238" height="166" rx="15" class="c-component"/>
+                <text x="66" y="402" class="c-part-label">Potentiomètre</text><text x="66" y="420" class="c-small">CAPTEUR D’HUMIDITÉ SIMULÉ</text>
+                <circle cx="125" cy="469" r="33" fill="#173d36" stroke="#8bb99a" stroke-width="2"/><circle cx="125" cy="469" r="23" fill="#a9cdb5" stroke="#d9efe0" stroke-width="1.4"/><path d="M125 469L141 450" stroke="#255b43" stroke-width="4" stroke-linecap="round"/><circle cx="125" cy="469" r="4" fill="#255b43"/>
+                <text x="184" y="430" class="c-small">5V</text><text x="184" y="459" class="c-small">SIG</text><text x="184" y="488" class="c-small">GND</text>
+                <circle cx="286" cy="426" r="5" class="c-terminal"/><circle cx="286" cy="455" r="5" class="c-terminal"/><circle cx="286" cy="484" r="5" class="c-terminal"/>
+                <text x="66" y="522" class="c-small">Rotation = 0 à 100 %</text>
+              </g>
+              <!-- Arduino board -->
+              <g filter="url(#cShadow)">
+                <rect x="390" y="230" width="432" height="340" rx="20" fill="url(#unoBoard)" stroke="#79c395" stroke-width="2.2"/>
+                <circle cx="408" cy="248" r="5" fill="#b6d9c0"/><circle cx="804" cy="248" r="5" fill="#b6d9c0"/><circle cx="408" cy="552" r="5" fill="#b6d9c0"/><circle cx="804" cy="552" r="5" fill="#b6d9c0"/>
+                <rect x="365" y="316" width="25" height="68" rx="5" fill="#c5d0c8" stroke="#e4eee7"/><rect x="372" y="327" width="10" height="45" rx="2" fill="#647a70"/>
+                <rect x="390" y="402" width="26" height="52" rx="5" fill="#b7c5bb" stroke="#e4eee7"/><rect x="396" y="410" width="14" height="36" rx="2" fill="#566d62"/>
+                <text x="430" y="268" class="c-board-text">ARDUINO</text><text x="430" y="304" fill="#f0f8ef" font-family="Manrope, sans-serif" font-size="24" font-weight="800">UNO R3</text>
+                <rect x="494" y="342" width="150" height="114" rx="9" fill="#172c28" stroke="#78a88a" stroke-width="1.4"/><rect x="508" y="355" width="122" height="88" rx="5" fill="#0b201e" stroke="#335a49"/>
+                <path d="M520 368h98M520 379h98M520 390h98M520 401h98M520 412h98M520 423h98" stroke="#284c3d" stroke-width="2"/>
+                <text x="569" y="396" fill="#a6cdb2" text-anchor="middle" font-family="DM Mono,monospace" font-size="10">ATmega328P</text>
+                <rect x="676" y="306" width="84" height="50" rx="6" class="c-board-detail"/><text x="718" y="327" text-anchor="middle" class="c-small">USB /</text><text x="718" y="340" text-anchor="middle" class="c-small">SERIAL</text>
+                <rect x="677" y="380" width="83" height="45" rx="6" class="c-board-detail"/><text x="718" y="407" text-anchor="middle" class="c-small">POWER</text>
+                <circle cx="447" cy="353" r="13" fill="#b1d2bb" stroke="#e5f3e8"/><text x="447" y="357" text-anchor="middle" fill="#244a37" font-size="8" font-weight="700">RST</text>
+                <rect x="444" y="468" width="72" height="36" rx="5" class="c-board-detail"/><text x="480" y="490" text-anchor="middle" class="c-small">16U2</text>
+                <text x="430" y="536" class="c-board-text">MICROCONTROLLER · 16 MHz</text>
+                <!-- digital header -->
+                <rect x="817" y="285" width="11" height="174" rx="4" fill="#132923" stroke="#a1c5a9"/>
+                <circle cx="822" cy="306" r="5" class="c-pin"/><circle cx="822" cy="350" r="5" class="c-pin"/><circle cx="822" cy="390" r="5" class="c-pin"/><circle cx="822" cy="430" r="5" class="c-pin"/>
+                <text x="790" y="310" text-anchor="end" class="c-pin-label">D2</text><text x="790" y="354" text-anchor="end" class="c-pin-label">D8</text><text x="790" y="394" text-anchor="end" class="c-pin-label">D9</text><text x="790" y="434" text-anchor="end" class="c-pin-label">D10</text>
+                <!-- power / ground -->
+                <rect x="670" y="562" width="110" height="12" rx="4" fill="#132923" stroke="#a1c5a9"/>
+                <circle cx="690" cy="570" r="5" class="c-pin"/><circle cx="748" cy="570" r="5" class="c-pin"/>
+                <text x="690" y="592" text-anchor="middle" class="c-pin-label">5V</text><text x="748" y="592" text-anchor="middle" class="c-pin-label">GND</text>
+                <!-- analog A0 -->
+                <rect x="417" y="562" width="35" height="12" rx="4" fill="#132923" stroke="#a1c5a9"/><circle cx="425" cy="570" r="5" class="c-pin"/><text x="425" y="592" text-anchor="middle" class="c-pin-label">A0</text>
+              </g>
+              <!-- relay module -->
+              <g filter="url(#cShadow)">
+                <rect x="886" y="83" width="252" height="171" rx="15" fill="url(#relayBody)" stroke="#6cae8c" stroke-width="1.5"/>
+                <text x="906" y="108" class="c-part-label">MODULE RELAIS 5V</text><text x="906" y="126" class="c-small">COMMANDE DE LA POMPE</text>
+                <rect x="925" y="143" width="109" height="83" rx="9" fill="#152b28" stroke="#547f68"/><circle cx="979" cy="183" r="28" fill="#203e35" stroke="#91c09b" stroke-width="1.5"/><path d="M962 183h34m-17-17v34" stroke="#9dc8a9" stroke-width="2.5" stroke-linecap="round"/><circle cx="979" cy="183" r="7" fill="#a9d7b4"/>
+                <circle cx="1138" cy="143" r="5" class="c-terminal"/><circle cx="1138" cy="180" r="5" class="c-terminal"/><circle cx="1138" cy="217" r="5" class="c-terminal"/>
+                <text x="1125" y="146" text-anchor="end" class="c-small">NO</text><text x="1125" y="183" text-anchor="end" class="c-small">COM</text><text x="1125" y="220" text-anchor="end" class="c-small">NC</text>
+                <circle cx="886" cy="156" r="5" class="c-terminal"/><circle cx="886" cy="190" r="5" class="c-terminal"/><circle cx="886" cy="225" r="5" class="c-terminal"/>
+                <text x="920" y="159" class="c-small">IN</text><text x="920" y="193" class="c-small">VCC</text><text x="920" y="228" class="c-small">GND</text>
+                <circle id="circuitRelayGlow" cx="1107" cy="108" r="5" class="c-relay-led"/><text x="1092" y="96" text-anchor="end" class="c-small">STATUS</text>
+              </g>
+              <!-- LEDs -->
+              <g filter="url(#cShadow)">
+                <rect x="888" y="294" width="244" height="82" rx="12" class="c-component"/>
+                <text x="906" y="316" class="c-part-label">LED VERTE</text><text x="906" y="333" class="c-small">ÉTAT NORMAL · D9</text>
+                <path d="M940 351h27" stroke="#c1d6c7" stroke-width="3"/><path d="M967 340v22l19-11-19-11Z" fill="#55d987" stroke="#b5f3c4" stroke-width="1.5"/><path d="M991 340v22" stroke="#dcebe0" stroke-width="3"/><path d="M1000 351h34" stroke="#c1d6c7" stroke-width="3"/>
+                <rect x="1034" y="343" width="30" height="16" rx="3" fill="#b4c8b9" stroke="#e0eee4"/><text x="1049" y="354" fill="#264b39" font-size="7" text-anchor="middle">220Ω</text>
+                <path d="M1064 351h68" stroke="#c1d6c7" stroke-width="3"/>
+                <circle id="circuitGreenLed" cx="978" cy="351" r="7" fill="#65df8e" opacity=".5"/>
+                <circle cx="888" cy="340" r="5" class="c-terminal"/><circle cx="1132" cy="351" r="4" class="c-terminal"/>
+              </g>
+              <g filter="url(#cShadow)">
+                <rect x="888" y="391" width="244" height="82" rx="12" class="c-component"/>
+                <text x="906" y="413" class="c-part-label">LED ROUGE</text><text x="906" y="430" class="c-small">IRRIGATION ACTIVE · D10</text>
+                <path d="M940 448h27" stroke="#c1d6c7" stroke-width="3"/><path d="M967 437v22l19-11-19-11Z" fill="#ef7671" stroke="#ffc4b9" stroke-width="1.5"/><path d="M991 437v22" stroke="#dcebe0" stroke-width="3"/><path d="M1000 448h34" stroke="#c1d6c7" stroke-width="3"/>
+                <rect x="1034" y="440" width="30" height="16" rx="3" fill="#b4c8b9" stroke="#e0eee4"/><text x="1049" y="451" fill="#264b39" font-size="7" text-anchor="middle">220Ω</text>
+                <path d="M1064 448h68" stroke="#c1d6c7" stroke-width="3"/>
+                <circle id="circuitRedLed" cx="978" cy="448" r="7" fill="#f17c78" opacity=".25"/>
+                <circle cx="888" cy="431" r="5" class="c-terminal"/><circle cx="1132" cy="448" r="4" class="c-terminal"/>
+              </g>
+              <!-- virtual pump -->
+              <g filter="url(#cShadow)">
+                <rect x="888" y="500" width="244" height="112" rx="14" class="c-component"/>
+                <text x="906" y="523" class="c-part-label">POMPE D’IRRIGATION</text><text x="906" y="540" class="c-small">CHARGE VIRTUELLE · SORTIE RELAIS</text>
+                <g id="circuitPumpMotor" class="c-pump-rotor">
+                  <circle cx="955" cy="572" r="24" fill="#174c3c" stroke="#8cd7a2" stroke-width="2"/><circle cx="955" cy="572" r="7" fill="#c6f1d0"/><path d="M955 551q13 8 0 15q-13-7 0-15Zm21 21q-8 13-15 0q7-13 15 0Zm-21 21q-13-8 0-15q13 7 0 15Zm-21-21q8-13 15 0q-7 13-15 0Z" fill="#84dca0"/>
+                </g>
+                <text x="1000" y="573" class="c-part-label" id="circuitPumpText">POMPE OFF</text><text x="1000" y="591" class="c-small">DÉBIT MODÉLISÉ : 100 L/H</text><circle cx="1132" cy="572" r="4" class="c-terminal"/><circle cx="1132" cy="590" r="4" class="c-terminal"/>
+              </g>
+              <text x="50" y="654" class="c-small">ROUGE = +5V  ·  GRIS = GND  ·  JAUNE = DATA  ·  CYAN = ANALOGIQUE  ·  BLEU = RELAIS</text>
+              <text x="1138" y="654" text-anchor="end" class="c-small">TERRAPULSE / CIRCUIT REV. 01</text>
+            </svg>
+          </div>
+          <div class="circuit-caption"><div class="wire-legend"><span><i class="wire-swatch" style="background:#ef6b64"></i>Alimentation 5V</span><span><i class="wire-swatch" style="background:#8ea4a0"></i>Masse GND</span><span><i class="wire-swatch" style="background:#e3c36f"></i>Signal DHT22</span><span><i class="wire-swatch" style="background:#61c9d4"></i>Signal analogique</span><span><i class="wire-swatch" style="background:#78a9ec"></i>Commande relais</span></div><span>Schéma pédagogique · non à l’échelle</span></div>
+        </div>
+        <div class="circuit-details">
+          <div class="circuit-subpanel">
+            <div class="circuit-subhead"><strong>Tableau de câblage</strong><span>PIN MAP · UNO R3</span></div>
+            <div class="wiring-table">
+              <div class="wire-item"><span>DHT22 · DATA</span><b>D2</b></div><div class="wire-item"><span>DHT22 · VCC / GND</span><b>5V / GND</b></div>
+              <div class="wire-item"><span>Potentiomètre · SIG</span><b>A0</b></div><div class="wire-item"><span>Potentiomètre · alimentation</span><b>5V / GND</b></div>
+              <div class="wire-item"><span>Relais 5V · IN</span><b>D8</b></div><div class="wire-item"><span>Relais · VCC / GND</span><b>5V / GND</b></div>
+              <div class="wire-item"><span>LED verte · résistance 220Ω</span><b>D9</b></div><div class="wire-item"><span>LED rouge · résistance 220Ω</span><b>D10</b></div>
+              <div class="wire-item"><span>Pompe virtuelle</span><b>COM / NO</b></div><div class="wire-item"><span>Alimentation logique</span><b>5V DC</b></div>
+            </div>
+          </div>
+          <div class="circuit-subpanel">
+            <div class="circuit-subhead"><strong>Composants du prototype</strong><span>8 ÉLÉMENTS</span></div>
+            <div class="component-list">
+              <div class="component-row"><span class="component-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6m-6 4h6m-6 4h6"/></svg></span><div><strong>Arduino Uno R3</strong>Microcontrôleur et traitement des mesures</div></div>
+              <div class="component-row"><span class="component-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v18M7 7h10M7 17h10"/><circle cx="12" cy="12" r="3"/></svg></span><div><strong>DHT22</strong>Mesure de la température et de l’humidité de l’air</div></div>
+              <div class="component-row"><span class="component-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="m12 12 5-5"/></svg></span><div><strong>Potentiomètre</strong>Entrée analogique utilisée comme humidité du sol simulée</div></div>
+              <div class="component-row"><span class="component-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8m-8 6h8"/></svg></span><div><strong>Relais 5V + pompe virtuelle</strong>Commande de l’actionneur d’irrigation</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="circuit-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 22 20H2L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg><span><strong>À noter :</strong> ce schéma est une représentation pédagogique du câblage à reproduire dans IoTSimulator. Le tableau de bord TerraPulse reste une simulation logicielle indépendante : ses états de pompe n’envoient aucun signal à un Arduino réel. La pompe représentée est une charge virtuelle ; ne raccordez jamais une pompe secteur directement à la carte Arduino. Utilisez une alimentation adaptée et un montage de puissance correctement isolé pour tout prototype physique.</span></div>
+      </article>
+    </section>
+
+
+    <!-- ===================== CODE & EXEMPLES (ajout) ===================== -->
+    <section class="part" id="code">
+      <div class="part-head">
+        <div><h2 class="part-title"><span class="part-num">{ }</span>Code du notebook, exemples et illustrations</h2><p class="part-sub">Le code Python des quatre parties, tel qu'il figure dans le notebook, avec un exemple calculé en direct à partir des réglages de pluie ci-dessus.</p></div>
+        <span class="src-chip">NOTEBOOK · PARTIES 1 À 4</span>
+      </div>
+      <article class="panel">
+        <div class="code-tabs" id="codeTabs"><button data-t="p1" class="on">1 · Données &amp; pluie</button><button data-t="p2">2 · Algorithme</button><button data-t="p3">3 · Pompe virtuelle</button><button data-t="p4">4 · Analyse</button></div>
+        <div class="code-grid"><pre class="code-pre" id="codePre" tabindex="0"></pre><div class="code-side"><div class="code-why" id="codeWhy"></div><div class="ex-box" id="codeEx"></div></div></div>
+      </article>
+    </section>
+
+    <!-- ===================== PARAMÈTRES ===================== -->
+    <section class="part" id="parametres">
+      <div class="part-head">
+        <div><h2 class="part-title"><span class="part-num">⚙</span>Paramètres de simulation</h2><p class="part-sub">Les valeurs par défaut sont celles du notebook. Modifiez-les pour explorer d'autres réglages : toutes les parties sont recalculées instantanément sur les mêmes mesures capteurs.</p></div>
+        <div style="display:flex;gap:8px;align-items:center"><span class="modified" id="modifiedTag">VALEURS DU NOTEBOOK</span><button class="btn btn-quiet" id="restoreBtn">↺ Rétablir le notebook</button></div>
+      </div>
+      <div class="param-groups">
+        <article class="panel param-group"><h4>Algorithme &amp; pompe virtuelle</h4><p>Parties 2 et 3 · decider_arrosage() et simuler_pompe()</p><div class="param-grid" id="paramsA"></div></article>
+        <article class="panel param-group"><h4>Analyse comparative</h4><p>Partie 4 · simuler_strategie() et indicateurs()</p><div class="param-grid" id="paramsB"></div></article>
+      </div>
+    </section>
+    <div class="footer"><span>© 2026 TERRAPULSE LAB · MINI-PROJET IoT · IRRIGATION INTELLIGENTE</span><span>SIMULATION LOGICIELLE · DONNÉES GÉNÉRÉES (GRAINE 42) · AUCUN CAPTEUR PHYSIQUE</span></div>
+  </main>
+</div>
+<div class="chart-tooltip" id="tooltip" role="tooltip"></div>
+<div class="toast" id="toast" role="status">Simulation terminée.</div>
+<script src="assets/simulation-data.js"></script>
+<script src="assets/model.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/reel.js"></script>
+<script src="assets/rain-data.js"></script>
+<script src="assets/code-data.js"></script>
+<script src="assets/rain.js"></script>
+</body>
+</html>
