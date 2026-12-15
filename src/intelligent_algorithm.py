@@ -35,3 +35,11 @@ print(decider_arrosage(38, 35))        # il fait chaud et 38 < 40 (35+5=40:le se
 print(decider_arrosage(34, 20))        # température normale et 34 < 35 ->True
 print(decider_arrosage(45, 20, True))  # 45<60  ->True
 print(decider_arrosage(60, 20, True))  # seuil d'arrêt atteint ->False
+
+#vérifier le tableau
+# Affiche la liste de toutes les colonnes du tableau (noms des variables)
+print(df_all.columns.tolist())
+# Affiche la taille du tableau : (nombre de lignes, nombre de colonnes)
+print(df_all.shape)
+# Affiche les 5 premières lignes du tableau pour voir un aperçu des données
+df_all.head()
