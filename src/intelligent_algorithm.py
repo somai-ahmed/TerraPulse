@@ -28,3 +28,10 @@ def decider_arrosage(humidite_sol_pct, temperature_C, pompe_active=False):
         return humidite_sol_pct < SEUIL_ARRET
     # Si la pompe est ÉTEINTE : on l'allume seulement si le sol est trop sec (selon la température)
     return humidite_sol_pct < seuil_ajuste(temperature_C)
+
+print(decider_arrosage(25, 20))        # température normale et 25 < 35 (hum minimale) ->True
+print(decider_arrosage(36, 20))        # température normale et 36 > 35 ->False
+print(decider_arrosage(38, 35))        # il fait chaud et 38 < 40 (35+5=40:le seuil monte de 5%)->True
+print(decider_arrosage(34, 20))        # température normale et 34 < 35 ->True
+print(decider_arrosage(45, 20, True))  # 45<60  ->True
+print(decider_arrosage(60, 20, True))  # seuil d'arrêt atteint ->False
