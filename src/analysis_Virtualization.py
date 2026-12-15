@@ -115,3 +115,83 @@ def simuler_reguliere(df):
         })
 
     return pd.DataFrame(resultats)
+    
+# ============================================================
+# 3. IRRIGATION INTELLIGENTE AVEC PLUIE
+# ============================================================
+
+def simuler_intelligente_avec_pluie(df):
+
+    """
+    Irrigation intelligente utilisant :
+
+    - L'humidité du sol
+    - La température
+    - Le capteur de pluie
+
+    Lorsqu'il pleut, la pompe est arrêtée.
+    La pluie contribue naturellement à l'humidité du sol.
+    """
+
+    humidite = float(df["humidite_propre_pct"].iloc[0])
+
+    pompe_active = False
+
+    resultats = []
+
+    for _, ligne in df.iterrows():
+
+        temperature = float(ligne["temperature_C"])
+        pluie = float(ligne["pluie_mm"])
+
+        humidite_avant = humidite
+
+        # Décision intelligente
+        if pluie > 0:
+
+            # Suspension de l'arrosage pendant la pluie
+            decision = False
+
+        else:
+
+            decision = decider_arrosage(
+                humidite,
+                temperature,
+                pompe_active
+            )
+
+        pompe_active = decision
+
+        # Apport de la pompe
+        apport_arrosage = (
+            APPORT_ARROSAGE if pompe_active else 0.0
+        )
+
+        # Apport naturel de la pluie
+        apport_pluie = pluie
+
+        # Evolution de l'humidité
+        humidite = pas_sol(
+            humidite,
+            temperature,
+            apport_arrosage + apport_pluie
+        )
+
+        resultats.append({
+
+            "horodatage": ligne["horodatage"],
+            "temperature_C": temperature,
+
+            "pluie_mm": pluie,
+
+            "humidite_avant_pct": round(humidite_avant, 2),
+            "humidite_apres_pct": round(humidite, 2),
+
+            "pompe_active": int(pompe_active),
+
+            "apport_pluie_pct": apport_pluie,
+            "apport_arrosage_pct": apport_arrosage
+
+        })
+
+    return pd.DataFrame(resultats)
