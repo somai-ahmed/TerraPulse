@@ -49,3 +49,69 @@ plt.rcParams.update({
 
 print("PARTIE 4 : Paramètres chargés")
 print("Scénarios :", SCENARIOS_ANALYSE)
+
+# ============================================================
+# 2. IRRIGATION REGULIERE AVEC PLUIE
+# ============================================================
+
+def simuler_reguliere(df):
+
+    """
+    Irrigation à horaire fixe.
+
+    La pluie augmente l'humidité du sol.
+    Cependant, la pompe fonctionne selon un horaire fixe,
+    même lorsqu'il pleut.
+    """
+
+    humidite = float(df["humidite_propre_pct"].iloc[0])
+
+    resultats = []
+
+    for _, ligne in df.iterrows():
+
+        temperature = float(ligne["temperature_C"])
+        heure = ligne["horodatage"].hour
+
+        # Données du capteur de pluie
+        pluie = float(ligne["pluie_mm"])
+
+        humidite_avant = humidite
+
+        # Irrigation à heure fixe
+        pompe_active = (
+            HEURE_REG <= heure < HEURE_REG + DUREE_REG
+        )
+
+        apport_arrosage = (
+            APPORT_ARROSAGE if pompe_active else 0.0
+        )
+
+        # Hypothèse : 1 mm de pluie = 1 point d'humidité
+        apport_pluie = pluie
+
+        # Evolution du sol avec pluie ET irrigation
+        humidite = pas_sol(
+            humidite,
+            temperature,
+            apport_arrosage + apport_pluie
+        )
+
+        resultats.append({
+
+            "horodatage": ligne["horodatage"],
+            "temperature_C": temperature,
+
+            "pluie_mm": pluie,
+
+            "humidite_avant_pct": round(humidite_avant, 2),
+            "humidite_apres_pct": round(humidite, 2),
+
+            "pompe_active": int(pompe_active),
+
+            "apport_pluie_pct": apport_pluie,
+            "apport_arrosage_pct": apport_arrosage
+
+        })
+
+    return pd.DataFrame(resultats)
