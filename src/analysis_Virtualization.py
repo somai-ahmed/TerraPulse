@@ -195,3 +195,46 @@ def simuler_intelligente_avec_pluie(df):
         })
 
     return pd.DataFrame(resultats)
+
+# ============================================================
+# 4. CALCUL DES INDICATEURS
+# ============================================================
+
+def indicateurs(sim):
+
+    pompe = sim["pompe_active"].values
+
+    # Nombre de cycles d'arrosage
+    nb_arrosages = int(
+        ((pompe[1:] == 1) & (pompe[:-1] == 0)).sum()
+        + (pompe[0] == 1)
+    )
+
+    # Durée de fonctionnement de la pompe
+    heures_pompe = int(pompe.sum())
+
+    # Consommation d'eau
+    eau_cons = heures_pompe * DEBIT_EAU_L_H
+
+    # Quantité totale de pluie
+    pluie_totale = sim["pluie_mm"].sum()
+
+    # Pourcentage du temps où le sol est sous le seuil
+    temps_sec = (
+        sim["humidite_avant_pct"] < SEUIL_HUMIDITE
+    ).mean() * 100
+
+    return {
+
+        "arrosages": nb_arrosages,
+
+        "pompe_h": heures_pompe,
+
+        "eau_L": eau_cons,
+
+        "pluie_mm": round(pluie_totale, 1),
+
+        "pct_temps_sous_seuil": round(temps_sec, 1)
+
+    }
+
