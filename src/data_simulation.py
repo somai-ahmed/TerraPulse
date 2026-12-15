@@ -133,4 +133,27 @@ def autonomie_heures(df, seuil=SEUIL_PROVISOIRE):
         return None
     return int((sous.iloc[0] - df["horodatage"].iloc[0]).total_seconds() // 3600)
 
-print("✅ Fonctions chargées")
+print("Fonctions chargées")
+
+# ===== GÉNÉRATION DES 4 SCÉNARIOS =====
+donnees = {nom: nettoyer(simuler_scenario(nom)) for nom in SCENARIOS}
+df_all = pd.concat(donnees.values(), ignore_index=True)
+
+print("Aperçu du jeu de données :")
+display(donnees["normal"].head(8))
+
+# ===== TABLEAU RÉCAPITULATIF =====
+lignes = []
+for nom, d in donnees.items():
+    lignes.append({
+        "Scénario": nom,
+        "T moyenne (°C)": round(d["temperature_C"].mean(), 1),
+        "T max (°C)": round(d["temperature_C"].max(), 1),
+        "Humidité finale (%)": round(d["humidite_vraie_pct"].iloc[-1], 1),
+        "Autonomie hydrique (h)": autonomie_heures(d),
+        "Valeurs manquantes (%)": round(d["humidite_sol_pct"].isna().mean() * 100, 1),
+        "Anomalies capteur": int(d["anomalie"].sum()),
+        "Pluie totale (mm)": round(d["pluie_mm"].sum(), 1),
+    })
+resume = pd.DataFrame(lignes)
+display(resume)
