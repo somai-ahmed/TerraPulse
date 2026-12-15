@@ -157,3 +157,39 @@ for nom, d in donnees.items():
     })
 resume = pd.DataFrame(lignes)
 display(resume)
+
+# ===== GRAPHIQUE 1 : comparaison des scénarios =====
+plt.figure(figsize=(10, 5))
+for nom in ["normal", "limite", "canicule", "pluvieux"]:
+    d = donnees[nom]
+    plt.plot(d["horodatage"], d["humidite_propre_pct"], label=f"{nom}")
+plt.axhline(SEUIL_PROVISOIRE, color="red", linestyle="--", label="Seuil d'arrosage")
+plt.title("Évolution de l'humidité du sol sans arrosage selon la température")
+plt.xlabel("Date")
+plt.ylabel("Humidité du sol (%)")
+plt.legend()
+plt.grid(alpha=0.3)
+plt.xticks(rotation=30)
+plt.savefig("fig1_scenarios.png", dpi=150, bbox_inches="tight")
+plt.show()
+
+# ===== GRAPHIQUE 2 : effet du nettoyage sur un capteur défaillant =====
+d = donnees["capteur_defaillant"]
+fig, ax = plt.subplots(2, 1, figsize=(10, 7), sharex=True)
+ax[0].plot(d["horodatage"], d["humidite_sol_pct"], ".", markersize=3, color="gray",
+           label="Mesure brute (avec pannes)")
+ax[0].set_ylabel("Humidité (%)")
+ax[0].set_title("Capteur défaillant : données brutes")
+ax[0].legend(); ax[0].grid(alpha=0.3)
+
+ax[1].plot(d["horodatage"], d["humidite_propre_pct"], color="green",
+           label="Après nettoyage")
+ax[1].plot(d["horodatage"], d["humidite_vraie_pct"], "--", color="black",
+           label="Valeur réelle du sol")
+ax[1].set_xlabel("Date")
+ax[1].set_ylabel("Humidité (%)")
+ax[1].set_title("Données nettoyées vs réalité")
+ax[1].legend(); ax[1].grid(alpha=0.3)
+plt.tight_layout()
+plt.savefig("fig2_nettoyage.png", dpi=150, bbox_inches="tight")
+plt.show()
