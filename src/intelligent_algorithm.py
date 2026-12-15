@@ -7,3 +7,15 @@ TEMP_CHAUDE = 30.0      # Température considérée comme chaude (°C)
 TEMP_FROIDE = 15.0      # Température considérée comme froide (°C)
 AJUST_CHAUD = 5.0       # % ajouté au seuil s'il fait chaud (arrose plus tôt)
 AJUST_FROID = 5.0       # % retiré au seuil s'il fait froid (arrose plus tard)
+
+#seuil adapté à la température
+def seuil_ajuste(temperature_C):
+    """Retourne le seuil d'humidité (%) adapté à la température (°C)."""
+    seuil = SEUIL_HUMIDITE # On part du seuil de base (35%)
+    # S'il fait chaud : on augmente le seuil (on arrose plus tôt)
+    if temperature_C > TEMP_CHAUDE:
+        seuil += AJUST_CHAUD
+    # S'il fait froid : on diminue le seuil (on arrose plus tard)
+    elif temperature_C < TEMP_FROIDE:
+        seuil -= AJUST_FROID
+    return seuil # On renvoie le seuil final ajusté
