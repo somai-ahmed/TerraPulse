@@ -503,3 +503,73 @@ plt.savefig(
 )
 
 plt.show()
+
+# ============================================================
+# 9. GRAPHIQUE 3 : CARTE DE CHALEUR
+# ============================================================
+
+fig, axes = plt.subplots(
+    1, 2,
+    figsize=(14, 5),
+    sharey=True
+)
+
+for ax, strategie, titre in [
+
+    (axes[0], "reguliere", "Irrigation régulière"),
+
+    (axes[1], "intelligente", "Irrigation intelligente")
+
+]:
+
+    sim = resultats[(SCENARIO_CARTE, strategie)]
+
+    grille = sim["humidite_apres_pct"].values.reshape(-1, 24)
+
+    im = ax.imshow(
+        grille,
+        aspect="auto",
+        cmap="RdYlBu",
+        vmin=0,
+        vmax=100,
+        origin="upper"
+    )
+
+    ax.set_title(titre)
+
+    ax.set_xlabel("Heure de la journée")
+
+    ax.set_xticks(range(0, 24, 3))
+
+axes[0].set_ylabel("Jour")
+
+axes[0].set_yticks(range(0, grille.shape[0], 2))
+
+axes[0].set_yticklabels(
+    range(1, grille.shape[0] + 1, 2)
+)
+
+cb = fig.colorbar(
+    im,
+    ax=axes,
+    shrink=0.9
+)
+
+cb.set_label("Humidité du sol (%)")
+
+fig.suptitle(
+    f"Carte de chaleur : scénario {SCENARIO_CARTE}",
+    fontsize=15,
+    fontweight="bold"
+)
+
+plt.tight_layout()
+
+plt.savefig(
+    "fig5_carte_chaleur.png",
+    dpi=150,
+    bbox_inches="tight"
+)
+
+plt.show()
+
