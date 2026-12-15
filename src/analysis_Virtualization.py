@@ -322,3 +322,14 @@ display(
         vmin=0
     )
 )
+
+# ============================================================
+# 6. FONCTION DE RÉCUPÉRATION DE LA CONSOMMATION
+# ============================================================
+
+def eau(nom, strategie):
+
+    return tableau[
+        (tableau["scenario"] == nom)
+        & (tableau["strategie"] == strategie)
+    ]["eau_L"].iloc[0]
