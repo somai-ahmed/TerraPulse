@@ -573,3 +573,44 @@ plt.savefig(
 
 plt.show()
 
+# ============================================================
+# 10. ANALYSE DE L'IMPACT DE LA PLUIE
+# ============================================================
+
+print("\n===== ANALYSE DE L'IMPACT DE LA PLUIE =====")
+
+sim_pluie_reg = resultats[("pluvieux", "reguliere")]
+
+sim_pluie_int = resultats[("pluvieux", "intelligente")]
+
+pluie_totale = sim_pluie_reg["pluie_mm"].sum()
+
+heures_pluie = int((sim_pluie_reg["pluie_mm"] > 0).sum())
+
+pompe_reg_pluie = int(
+    (
+        (sim_pluie_reg["pompe_active"] == 1)
+        & (sim_pluie_reg["pluie_mm"] > 0)
+    ).sum()
+)
+
+pompe_int_pluie = int(
+    (
+        (sim_pluie_int["pompe_active"] == 1)
+        & (sim_pluie_int["pluie_mm"] > 0)
+    ).sum()
+)
+
+print("Quantité totale de pluie :", round(pluie_totale, 1), "mm")
+
+print("Nombre d'heures de pluie :", heures_pluie)
+
+print(
+    "Heures de fonctionnement pendant la pluie (régulière) :",
+    pompe_reg_pluie
+)
+
+print(
+    "Heures de fonctionnement pendant la pluie (intelligente) :",
+    pompe_int_pluie
+)
