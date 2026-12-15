@@ -614,3 +614,29 @@ print(
     "Heures de fonctionnement pendant la pluie (intelligente) :",
     pompe_int_pluie
 )
+
+# ============================================================
+# 11. CONCLUSION AUTOMATIQUE
+# ============================================================
+
+print("\n===== BILAN FINAL =====")
+
+for nom in SCENARIOS_ANALYSE:
+
+    eau_reg = eau(nom, "reguliere")
+
+    eau_int = eau(nom, "intelligente")
+
+    gain = (
+        (1 - eau_int / eau_reg) * 100
+        if eau_reg > 0 else 0
+    )
+
+    print(
+        f"{nom.capitalize():10s} : "
+        f"{eau_reg:.0f} L (régulière) -> "
+        f"{eau_int:.0f} L (intelligente) | "
+        f"Économie : {gain:.1f} %"
+    )
+
+print("\nAnalyse terminée.")
