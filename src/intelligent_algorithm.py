@@ -19,3 +19,12 @@ def seuil_ajuste(temperature_C):
     elif temperature_C < TEMP_FROIDE:
         seuil -= AJUST_FROID
     return seuil # On renvoie le seuil final ajusté
+
+#décision d'arrosage
+def decider_arrosage(humidite_sol_pct, temperature_C, pompe_active=False):
+    """Retourne True (pompe ON) ou False (pompe OFF)."""
+    # Si la pompe est DÉJÀ ALLUMÉE : on continue tant que le sol n'est pas assez humide
+    if pompe_active:
+        return humidite_sol_pct < SEUIL_ARRET
+    # Si la pompe est ÉTEINTE : on l'allume seulement si le sol est trop sec (selon la température)
+    return humidite_sol_pct < seuil_ajuste(temperature_C)
