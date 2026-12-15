@@ -427,3 +427,79 @@ plt.savefig(
 )
 
 plt.show()
+# ============================================================
+# 8. GRAPHIQUE 2 : INDICATEURS COMPARATIFS
+# ============================================================
+
+x = np.arange(len(SCENARIOS_ANALYSE))
+
+w = 0.36
+
+fig, axes = plt.subplots(
+    1, 3,
+    figsize=(16, 5)
+)
+
+indicateurs_graph = [
+
+    ("eau_L", "Eau consommée (L)"),
+    ("arrosages", "Nombre d'arrosages"),
+    ("pct_temps_sous_seuil", "Temps sous le seuil (%)")
+
+]
+
+for ax, (col, titre) in zip(axes, indicateurs_graph):
+
+    for k, (strategie, couleur, label) in enumerate([
+
+        ("reguliere", C_REG, "Régulière"),
+        ("intelligente", C_INT, "Intelligente")
+
+    ]):
+
+        d = (
+            tableau[tableau["strategie"] == strategie]
+            .set_index("scenario")
+            .loc[SCENARIOS_ANALYSE]
+        )
+
+        barres = ax.bar(
+            x + (k - 0.5) * w,
+            d[col],
+            w,
+            color=couleur,
+            label=label
+        )
+
+        ax.bar_label(
+            barres,
+            padding=3,
+            fontsize=8
+        )
+
+    ax.set_title(titre)
+
+    ax.set_xticks(x)
+
+    ax.set_xticklabels(
+        [n.capitalize() for n in SCENARIOS_ANALYSE],
+        rotation=20
+    )
+
+    ax.legend(fontsize=8)
+
+fig.suptitle(
+    "Comparaison des performances des deux stratégies",
+    fontsize=15,
+    fontweight="bold"
+)
+
+plt.tight_layout()
+
+plt.savefig(
+    "fig4_indicateurs.png",
+    dpi=150,
+    bbox_inches="tight"
+)
+
+plt.show()
